@@ -23,7 +23,6 @@ public class Program
         ConfigureOIDCServices(builder.Services, builder.Configuration);
         var app = builder.Build();
         await ConfigureMiddleware(app);
-        app.UseAuthorization();
         await app.RunAsync();
     }
 

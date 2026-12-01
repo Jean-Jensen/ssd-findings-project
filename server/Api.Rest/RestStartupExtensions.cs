@@ -26,12 +26,14 @@ public static class RestStartupExtensions
     public static WebApplication ConfigureRestApi(this WebApplication app)
     {
         app.UseExceptionHandler();
-        app.MapControllers();
         app.UseCors(opts => opts
             .WithOrigins("http://localhost:5173")
             .AllowAnyHeader()
             .AllowAnyMethod()
             .AllowCredentials());
+        app.UseAuthentication();
+        app.UseAuthorization();
+        app.MapControllers();
         return app;
     }
 }
