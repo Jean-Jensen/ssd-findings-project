@@ -17,6 +17,8 @@ CREATE TABLE findings (
 
                           title          text NOT NULL,
                           details        text NOT NULL,
+    -- FIND-11: the API stores details AES-GCM encrypted as 'v1:<base64>'. rejects plaintext written around the API.
+                          CONSTRAINT ck_findings_details_encrypted CHECK (left(details, 3) = 'v1:'),
                           affected_asset text NOT NULL,    -- what is vulnerable, like "login page"
 
     -- NULLABLE on purpose: an external reporter can't know the severity.

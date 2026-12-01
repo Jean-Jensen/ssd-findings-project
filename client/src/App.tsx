@@ -41,10 +41,7 @@ function App() {
         return () => {
             active = false
         }
-    }, [])
-    
-
-
+    }, [setUserA])
 
     if (error) {
         return <p>Could not check login status.</p>
@@ -63,7 +60,7 @@ function App() {
         (user.additionalClaims?.app_roles === 'PM' ||
             user.additionalClaims?.app_roles === 'Auditor')
 
-    const canViewDashboard =
+    const canViewFindings =
         user.isAuthenticated &&
         ['Analyst', 'Developer', 'PM', 'Auditor'].includes(
             user.additionalClaims?.app_roles ?? ''
@@ -98,7 +95,7 @@ function App() {
             )
     }
     if (window.location.pathname === dashboardPath) {
-        return canViewDashboard
+        return canViewFindings
             ? <DashboardPage />
             : (
                 <main>
@@ -144,7 +141,7 @@ function App() {
 
                         <nav className="app-navigation">
 
-                            {canViewDashboard && (
+                            {canViewFindings && (
                                 <a
                                     href={dashboardPath}
                                     className="app-navigation-card"
@@ -222,7 +219,7 @@ function App() {
                         </nav>
                     </section>
 
-                    <FindingTablePage></FindingTablePage>
+                    {canViewFindings && <FindingTablePage />}
 
 
                     <footer className="app-home-footer">

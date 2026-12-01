@@ -11,15 +11,11 @@ namespace Infrastructure.PostGres;
 
 public static class InfrastructurePostgresExtensions
 {
-    public static IServiceCollection AddDataSourceAndRepositories(this IServiceCollection services)
+    public static IServiceCollection AddDataSourceAndRepositories(this IServiceCollection services, string? findingEncryptionKey)
     {
-        services.AddDbContext<AppDbContext>((service, options) =>
-        {
-            var provider = services.BuildServiceProvider();
-            options.UseNpgsql(
-                provider.GetRequiredService<IOptionsMonitor<AppOptions>>().CurrentValue.DbConnectionString);
-            options.EnableSensitiveDataLogging();
-        });
+        services.AddSingleton(new FindingDetailsEncryption(findingEncryptionKey));
+        services.AddDbContext<AppDbContext>((provider, options) => options.UseNpgsql(
+            provider.GetRequiredService<IOptionsMonitor<AppOptions>>().CurrentValue.DbConnectionString));
 
         // here you can register your application repositories, for example:
         // services.AddScoped<IMyRepository, MyRepository>();
