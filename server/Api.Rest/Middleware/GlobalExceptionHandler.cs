@@ -12,20 +12,28 @@ internal sealed class GlobalExceptionHandler(ILogger<GlobalExceptionHandler> log
         Exception exception,
         CancellationToken cancellationToken)
     {
-        logger.LogInformation(exception, exception.Message);
-
-        var status = exception switch
+        // Only messages from exceptions we throw on purpose go back to the client.
+        // Anything else (e.g. EF/Npgsql errors) gets a generic message, so database
+        // type, error codes and constraint names never leak. Full detail stays in the log.
+        var (status, title) = exception switch
         {
-            ValidationException => StatusCodes.Status400BadRequest,
-            AuthenticationException => StatusCodes.Status401Unauthorized,
-            UnauthorizedAccessException => StatusCodes.Status403Forbidden,
-            _ => StatusCodes.Status500InternalServerError
+            ValidationException => (StatusCodes.Status400BadRequest, exception.Message),
+            AuthenticationException => (StatusCodes.Status401Unauthorized, "Unauthorized."),
+            UnauthorizedAccessException => (StatusCodes.Status403Forbidden, "Forbidden."),
+            _ => (StatusCodes.Status500InternalServerError, "An unexpected error occurred.")
         };
+
+        if (status >= StatusCodes.Status500InternalServerError)
+            logger.LogError(exception, "Unhandled exception. TraceId: {TraceId}", httpContext.TraceIdentifier);
+        else
+            logger.LogInformation(exception, "Request failed with {Status}. TraceId: {TraceId}",
+                status, httpContext.TraceIdentifier);
+
         var problemDetails = new ProblemDetails
         {
-            Title = exception.Message,
-            Detail = exception.InnerException?.Message,
-            Status = status
+            Title = title,
+            Status = status,
+            Extensions = { ["traceId"] = httpContext.TraceIdentifier }
         };
 
         httpContext.Response.StatusCode = status;
