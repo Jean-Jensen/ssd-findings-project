@@ -30,7 +30,7 @@ public class FindingDto
             FindingId = finding.FindingId,
             CreatorId = finding.CreatorId != null ? finding.CreatorId : null,
             ReporterEmail = finding.ReporterEmail != null ? finding.ReporterEmail : null,
-            Severity = finding.Severity != null ? finding.Severity : null,
+            Severity = finding.Severity,
             DiscoveryDate = DateOnly.FromDateTime(DateTime.Today),
             CreatedAt = DateTime.Now.ToUniversalTime(),
             Title = finding.Title,

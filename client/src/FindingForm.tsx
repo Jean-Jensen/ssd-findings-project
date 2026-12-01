@@ -43,12 +43,9 @@ export default function Findingform(){
         let userId = ""
         if(user != null && user.isAuthenticated){
             userId = user!.additionalClaims!["http://schemas.xmlsoap.org/ws/2005/05/identity/claims/nameidentifier"];
-            console.log("user ID: " + userId);
         }
-        
-        console.log("Severity: " + severityField);
-        
-        let finding : FindingDto = {
+
+        let finding: FindingDto = {
             findingId: crypto.randomUUID(),
             title: titleField,
             details: findingDetails,
@@ -68,21 +65,11 @@ export default function Findingform(){
             && titleField != "" && assetField != ""
             && findingDetails != ""){
             let finding: FindingDto = createFindingObject();
-
-            console.log(finding);
-
             await findingClient.addFinding(finding);
-        } else {
-            console.log("dont leave any field blank")
         }
-        
-        
         
     }
     
-    
-    
-    const handleSeverity = (selectedVal: { target: { value: any; }; } ) => setSeverityField(selectedVal.target.value)
     
     
     return <div className={"finding-form-div"}>
@@ -107,7 +94,7 @@ export default function Findingform(){
         <input aria-label={'Affected Asset: '} onChange={event => setAssetField(event.target.value) }></input>
         <h3>Severity: </h3>
         <form >
-            <select onChange={handleSeverity} id={"severity-select"} name="severity" aria-label={`Severity`} defaultValue="">
+            <select onChange={event => setSeverityField(event.target.value)} id={"severity-select"} name="severity" aria-label={`Severity`} defaultValue="">
                 <option value="" disabled>Select Severity</option>
                 {severityList.map(sev => <option key={sev}>{sev}</option>)}
             </select>

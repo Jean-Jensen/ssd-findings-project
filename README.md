@@ -27,6 +27,12 @@ On either OS, run this once per variable and paste each result after its `=` in 
 node -p "require('node:crypto').randomBytes(32).toString('hex')"
 ```
 
+`LAB_FINDING_ENCRYPTION_KEY` is the exception: it must be Base64, so generate it with this command instead. The API encrypts finding details with it (FIND-11). Keep the same key for as long as you keep the database; with a different key, the stored details can no longer be read.
+
+```sh
+node -p "require('node:crypto').randomBytes(32).toString('base64')"
+```
+
 ## 2. Start Keycloak and Postgres
 
 ```sh
@@ -45,6 +51,7 @@ Run the commands for your OS from the repository root.
 source .env
 dotnet user-secrets set --project server/Startup 'OpenIDConnectSettings:ClientSecret' "$LAB_OIDC_SECRET"
 dotnet user-secrets set --project server/Startup 'KeycloakAdmin:ClientSecret' "$LAB_ROLE_MANAGER_SECRET"
+dotnet user-secrets set --project server/Startup 'FindingEncryption:Key' "$LAB_FINDING_ENCRYPTION_KEY"
 export OpenIDConnectSettings__Authority=http://localhost:8080/realms/findings-lab
 export AppOptions__Seed=false
 cd server/Startup
@@ -57,6 +64,7 @@ dotnet run --launch-profile http
 $lab = ConvertFrom-StringData (Get-Content .env -Raw)
 dotnet user-secrets set --project server/Startup 'OpenIDConnectSettings:ClientSecret' $lab.LAB_OIDC_SECRET
 dotnet user-secrets set --project server/Startup 'KeycloakAdmin:ClientSecret' $lab.LAB_ROLE_MANAGER_SECRET
+dotnet user-secrets set --project server/Startup 'FindingEncryption:Key' $lab.LAB_FINDING_ENCRYPTION_KEY
 $env:OpenIDConnectSettings__Authority = 'http://localhost:8080/realms/findings-lab'
 $env:AppOptions__Seed = 'false'
 Set-Location server/Startup

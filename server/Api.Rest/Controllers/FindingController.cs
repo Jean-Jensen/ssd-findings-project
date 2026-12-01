@@ -27,7 +27,7 @@ public class FindingController(IFindingService service) : ControllerBase
     }
     
     [HttpGet("get-all")]
-    //[Authorize(Policy = PolicyConstants.CanViewFindings)]
+    [Authorize(Policy = PolicyConstants.CanViewFindings)]
     public async Task<ActionResult<List<Finding>>> GetAllFindings()
     {
         var result = await service.GetAllFindings();
@@ -35,9 +35,9 @@ public class FindingController(IFindingService service) : ControllerBase
     }
 
     [HttpPost("add")]
+    [AllowAnonymous]
     public async Task<ActionResult<bool>> AddFinding([FromBody] FindingDto finding)
-    { 
-        Console.WriteLine(finding);
+    {
         await service.AddFinding(FindingDto.ToFinding(finding));
         return Ok();
     }

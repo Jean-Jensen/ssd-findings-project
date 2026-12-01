@@ -20,6 +20,7 @@ CREATE TABLE findings (
     reporter_email text,
     created_at timestamp with time zone NOT NULL DEFAULT (now()),
     CONSTRAINT findings_pkey PRIMARY KEY (finding_id),
+    CONSTRAINT ck_findings_details_encrypted CHECK (left(details, 3) = 'v1:'),
     CONSTRAINT findings_creator_id_fkey FOREIGN KEY (creator_id) REFERENCES user_link (user_id)
 );
 

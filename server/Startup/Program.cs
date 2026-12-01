@@ -43,7 +43,7 @@ public class Program
                 AllowAutoRedirect = false,
                 UseCookies = false
             });
-        services.AddDataSourceAndRepositories();
+        services.AddDataSourceAndRepositories(configuration["FindingEncryption:Key"]);
         services.RegisterRestApiServices();
         services.AddOpenApiDocument();
     }
