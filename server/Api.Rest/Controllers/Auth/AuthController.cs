@@ -39,19 +39,9 @@ public class AuthController : ControllerBase
     public ActionResult<UserModel> GetUserInfo()
     {
         var user = HttpContext.User;
-
-        // Logs for testing
-        Console.WriteLine($"Authenticated: {user.Identity?.IsAuthenticated}");
-
-        foreach (var claim in user.Claims)
-        {
-            Console.WriteLine($"{claim.Type}: {claim.Value}");
-        }
-        // Logs for testing
-
+        
         if (user?.Identity != null && user.Identity.IsAuthenticated)
         {
-            Console.WriteLine("RETURNING USER !!!!!!!!!!!");
             return Ok(new UserModel
             {
                 IsAuthenticated = true,
