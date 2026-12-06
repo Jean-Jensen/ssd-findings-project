@@ -32,6 +32,7 @@ function App() {
                 if (active) {
                     setUser(result);
                     setUserA(result);
+                    console.log(result.additionalClaims)
                 }
             })
             .catch(() => {

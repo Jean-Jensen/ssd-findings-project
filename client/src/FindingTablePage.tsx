@@ -43,6 +43,8 @@ export default function FindingTablePage(){
                         <th key={"affectedAsset"} scope="col">Affected Asset <button onClick={() => sort("affectedAsset")}>{ascending ? "▲" : "▼"}</button></th>
                         <th key={"severity"} scope="col">Severity <button onClick={() => sort("severity")}>{ascending ? "▲" : "▼"}</button></th>
                         <th key={"status"} scope="col">Status <button onClick={() => sort("status")}>{ascending ? "▲" : "▼"}</button></th>
+                        <th key={"assignedUser"} scope="col">Assigned User(s) <button onClick={() => sort("status")}>{ascending ? "▲" : "▼"}</button></th>
+
                     </tr>
                 </thead>
                 <tbody>
@@ -55,6 +57,8 @@ export default function FindingTablePage(){
                                 <td>{f.affectedAsset}</td>
                                 <td>{f.severity}</td>
                                 <td>{f.status}</td>
+                                <td>{f.users != null && f.users.length > 0 ? "USERS" : "" }</td>
+                                
                             </tr>
                         )
                     })}

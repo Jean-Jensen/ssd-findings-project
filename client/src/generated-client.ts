@@ -54,7 +54,7 @@ export class FindingClient {
         return Promise.resolve<Finding>(null as any);
     }
 
-    getAllFindings(): Promise<Finding[]> {
+    getAllFindings(): Promise<ReturnFindingDto[]> {
         let url_ = this.baseUrl + "/api/finding/get-all";
         url_ = url_.replace(/[?&]$/, "");
 
@@ -70,13 +70,13 @@ export class FindingClient {
         });
     }
 
-    protected processGetAllFindings(response: Response): Promise<Finding[]> {
+    protected processGetAllFindings(response: Response): Promise<ReturnFindingDto[]> {
         const status = response.status;
         let _headers: any = {}; if (response.headers && response.headers.forEach) { response.headers.forEach((v: any, k: any) => _headers[k] = v); };
         if (status === 200) {
             return response.text().then((_responseText) => {
             let result200: any = null;
-            result200 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver) as Finding[];
+            result200 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver) as ReturnFindingDto[];
             return result200;
             });
         } else if (status !== 200 && status !== 204) {
@@ -84,7 +84,7 @@ export class FindingClient {
             return throwException("An unexpected server error occurred.", status, _responseText, _headers);
             });
         }
-        return Promise.resolve<Finding[]>(null as any);
+        return Promise.resolve<ReturnFindingDto[]>(null as any);
     }
 
     addFinding(finding: FindingDto): Promise<boolean> {
@@ -566,6 +566,27 @@ export interface UserLink {
     displayName?: string | undefined;
     findings?: Finding[];
     findingsNavigation?: Finding[];
+}
+
+export interface ReturnFindingDto {
+    findingId?: string;
+    title?: string;
+    details?: string;
+    affectedAsset?: string;
+    severity?: string | undefined;
+    status?: string;
+    discoveryDate?: Date;
+    dueDate?: Date | undefined;
+    creatorId?: string | undefined;
+    reporterEmail?: string | undefined;
+    createdAt?: Date;
+    users?: UserLinkDto[];
+}
+
+export interface UserLinkDto {
+    userId?: string;
+    email?: string;
+    displayName?: string | undefined;
 }
 
 export interface FindingDto {

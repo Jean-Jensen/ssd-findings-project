@@ -1,0 +1,39 @@
+﻿using Core.Domain.Entities;
+
+namespace Application.Models.Dtos;
+
+public class UserLinkDto
+{
+    public Guid UserId { get; set; }
+
+    public string Email { get; set; } = null!;
+
+    public string? DisplayName { get; set; }
+
+    public static UserLinkDto fromUserLink(UserLink user)
+    {
+        return new UserLinkDto
+        {
+            UserId = user.UserId,
+            Email = user.Email,
+            DisplayName = user.DisplayName ?? ""
+        };
+    }
+    
+    public static ICollection<UserLinkDto> fromListUserLink(ICollection<UserLink> users)
+    {
+        ICollection<UserLinkDto> result = new List<UserLinkDto>();
+
+        foreach (var user in users)
+        {
+            result.Add(new UserLinkDto()
+            {
+                UserId = user.UserId,
+                Email = user.Email,
+                DisplayName = user.DisplayName ?? ""
+            });
+        }
+
+        return result;
+    }
+}

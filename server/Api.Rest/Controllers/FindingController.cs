@@ -28,7 +28,7 @@ public class FindingController(IFindingService service) : ControllerBase
     
     [HttpGet("get-all")]
     [Authorize(Policy = PolicyConstants.CanViewFindings)]
-    public async Task<ActionResult<List<Finding>>> GetAllFindings()
+    public async Task<ActionResult<List<returnFindingDto>>> GetAllFindings()
     {
         var result = await service.GetAllFindings();
         return Ok(result);

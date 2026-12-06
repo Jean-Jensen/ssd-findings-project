@@ -1,6 +1,7 @@
 ﻿using System.ComponentModel.DataAnnotations;
 using Application.Interfaces;
 using Application.Models.Constants;
+using Application.Models.Dtos;
 using Core.Domain.Entities;
 
 namespace Application.Services;
@@ -15,9 +16,10 @@ public class FindingService(
         return await findRepo.GetFindingWithId(id);
     }
 
-    public async Task<List<Finding>> GetAllFindings()
+    public async Task<List<returnFindingDto>> GetAllFindings()
     {
-        return await findRepo.GetAllFindings();
+        var result = await findRepo.GetAllFindings();
+        return result;
     }
 
     public async Task<bool> AddFinding(Finding finding)

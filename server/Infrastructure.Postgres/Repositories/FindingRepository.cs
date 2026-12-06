@@ -1,5 +1,6 @@
 ﻿
 using Application.Interfaces;
+using Application.Models.Dtos;
 using Core.Domain.Entities;
 using Infrastructure.Postgres.Scaffolding;
 using Microsoft.EntityFrameworkCore;
@@ -14,9 +15,11 @@ public class FindingRepository(AppDbContext context) : IFindingRepository
         return finding;
     }
     
-    public async Task<List<Finding>> GetAllFindings()
+    public async Task<List<returnFindingDto>> GetAllFindings()
     {
-        var findings = await context.Findings.ToListAsync();
+        //var findings = await context.Findings.Include(f=> f.Users).ToListAsync();
+        var findings = await context.Findings.Include(f => f.Users).Select(x => returnFindingDto.fromFinding(x)).ToListAsync();
+        //var findings = await context.Findings.ToListAsync();
         return findings;
     }
 
