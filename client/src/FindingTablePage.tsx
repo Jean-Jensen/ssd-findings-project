@@ -1,5 +1,5 @@
 ﻿import {useEffect, useState} from "react";
-import type {Finding} from "./generated-client.ts";
+import type {Finding, UserLink} from "./generated-client.ts";
 import {findingClient} from "./api.ts";
 
 type SortKey = 'title' | 'details' | 'affectedAsset' | 'severity' | 'status'
@@ -29,6 +29,22 @@ export default function FindingTablePage(){
         }))
         setAscending(!ascending)
     }
+    
+    function userListToString(users: UserLink[]){
+        let finalString = ""
+        let count = 0
+        
+        users.map(u => { 
+            count++;
+            
+            if (users.length == count){ //if this is the last one
+                finalString += (u.displayName != null && u.displayName != "" ? u.displayName : u.email) ;
+            } else {
+                finalString += (u.displayName != null && u.displayName != "" ? u.displayName : u.email) + ", ";
+            }
+        })
+        return finalString
+    }
 
     if (loadFailed) return <p role="alert">Could not load findings.</p>
 
@@ -57,7 +73,7 @@ export default function FindingTablePage(){
                                 <td>{f.affectedAsset}</td>
                                 <td>{f.severity}</td>
                                 <td>{f.status}</td>
-                                <td>{f.users != null && f.users.length > 0 ? "USERS" : "" }</td>
+                                <td>{f.users != null && f.users.length > 0 ? userListToString(f.users) : "" }</td>
                                 
                             </tr>
                         )
