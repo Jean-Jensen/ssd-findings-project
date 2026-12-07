@@ -63,6 +63,11 @@ public class FindingService(
 
         return await findRepo.UpdateFinding(existing);
     }
+    
+    public async Task<bool> AssignUserToFinding(Guid findingId, Guid userId)
+    {
+        return await findRepo.AssignUserToFinding(findingId, userId);
+    }
 
     private void AuditIfChanged(Guid findingId, string field, string? oldValue, string? newValue)
     {
@@ -82,4 +87,9 @@ public class FindingService(
         if (string.IsNullOrWhiteSpace(finding.Severity))
             finding.Severity = null;
     }
+
+    
+
+    
+    
 }

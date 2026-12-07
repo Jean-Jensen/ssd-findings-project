@@ -40,4 +40,21 @@ public class FindingRepository(AppDbContext context) : IFindingRepository
         return true;
     }
     
+    public async Task<bool> AssignUserToFinding(Guid findingId, Guid userId)
+    {
+        var finding = await GetFindingWithId(findingId);
+        var user = await context.UserLinks.Where(u => u.UserId == userId).FirstOrDefaultAsync();
+        if (finding != null && user != null)
+        {
+            finding.Users.Add(user);
+            await context.SaveChangesAsync();
+            return true;
+        }
+        else
+        {
+            return false;
+        }
+        
+    }
+    
 }

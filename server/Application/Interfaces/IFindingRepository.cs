@@ -12,4 +12,7 @@ public interface IFindingRepository
     public Task<bool> AddFinding(Finding finding);
 
     public Task<bool> UpdateFinding(Finding finding);
+    
+    public Task<bool> AssignUserToFinding(Guid findingId, Guid userId);
+
 }

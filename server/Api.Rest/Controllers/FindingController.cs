@@ -49,4 +49,12 @@ public class FindingController(IFindingService service) : ControllerBase
         await service.UpdateFinding(finding);
         return Ok();
     }
+    
+    [HttpPatch("assign-user")]
+    [Authorize(Policy = PolicyConstants.CanUpdateFindings)]
+    public async Task<ActionResult<bool>> AssignUserToFinding([FromQuery] Guid findingId, Guid userId)
+    {
+        var result = await service.AssignUserToFinding(findingId, userId);
+        return Ok(result);
+    }
 }
