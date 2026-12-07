@@ -2,8 +2,6 @@
 import {useParams} from "react-router-dom";
 import {useEffect, useState} from "react";
 import {authClient, findingClient} from "./api.ts";
-import {useAtom} from "jotai";
-import {userAtom} from "./atoms.ts";
 export default function FindingEditPage(){
     
     let {id} = useParams();
@@ -12,6 +10,14 @@ export default function FindingEditPage(){
     const [loadFailed, setLoadFailed] = useState<boolean>(false)
     const [, setUser] = useState<UserModel | null>(null)
     const [noAccess, setNoAccess] = useState<boolean>(false)
+
+    const [findingDetails, setFindingDetails] = useState(finding?.details);
+    const [titleField, setTitleField] = useState(finding?.title);
+    const [assetField, setAssetField] = useState(finding?.affectedAsset);
+    const [severityField, setSeverityField] = useState(finding?.severity);
+    const severityList = ['Critical', 'High', 'Medium', 'Low'];
+    const [statusField, setStatusField] = useState(finding?.status);
+    const statusList = ['New', 'Triaged', 'In Progress', 'Remediated', 'Accepted Risk'];
 
 
 
@@ -32,6 +38,13 @@ export default function FindingEditPage(){
             console.log("ID: " + id);
             findingClient.getFindingWithId(id!).then(result => {
                 setFinding(result);
+
+                setFindingDetails(result.details);
+                setTitleField(result.title);
+                setAssetField(result.affectedAsset);
+                setSeverityField(result.severity);
+                setStatusField(result.status);
+                
             }).catch((err ) => {
                 console.log(err.message)
                 setLoadFailed(true);
@@ -55,6 +68,36 @@ export default function FindingEditPage(){
         return finalString
     }
 
+
+    function createFindingObject(){
+
+        let newFinding: Finding = {
+            findingId: finding!.findingId,
+            title: titleField,
+            details: findingDetails,
+            affectedAsset: assetField,
+            severity: severityField,
+            status: statusField,
+            creatorId: finding!.creatorId,
+            reporterEmail: finding!.reporterEmail,
+        }
+
+        return newFinding
+
+    }
+
+    async function updateFinding(){
+        if(severityField != "" && severityField != "Select Severity"
+            && titleField != "" && assetField != ""
+            && findingDetails != ""){
+            console.log("updating finding")
+            let finding: Finding = createFindingObject();
+            await findingClient.updateFinding(finding);
+        }
+
+    }
+    
+
     if (noAccess) return <p role="alert">You dont have access to this finding.</p>
 
     if (loadFailed) return <p role="alert">Could not load finding.</p>
@@ -66,6 +109,35 @@ export default function FindingEditPage(){
             <p>test</p>
 
             <p>{finding!.users != null && finding!.users.length > 0 ? userListToString(finding!.users) : "" }</p>
+
+            <h3>Title: </h3>
+            <input defaultValue={finding.title} aria-label={'Title: '} onChange={event => setTitleField(event.target.value) }></input>
+            <h3>Details: </h3>
+            <input defaultValue={finding.details} aria-label={'Details: '} onChange={event => setFindingDetails(event.target.value) }></input>
+            <h3>Affected Asset: </h3>
+            <input defaultValue={finding.affectedAsset} aria-label={'Affected Asset: '} onChange={event => setAssetField(event.target.value) }></input>
+            <h3>Severity: </h3>
+            <form >
+                <select onChange={event => setSeverityField(event.target.value)} id={"severity-select"} name="severity" aria-label={`Severity`} defaultValue={finding.severity}>
+                    <option value="" disabled>Select Severity</option>
+                    {severityList.map(sev => <option key={sev}>{sev}</option>)}
+                </select>
+            </form>
+            <h3>Status: </h3>
+            <form >
+                <select onChange={event => setStatusField(event.target.value)} id={"status-select"} name="status" aria-label={`Severity`} defaultValue={finding.status}>
+                    <option value="" disabled>Select Severity</option>
+                    {statusList.map(st => <option key={st}>{st}</option>)}
+                </select>
+            </form>
+
+            <br/>
+
+            <button onClick={async () => await updateFinding()}>Submit</button>
+            
+            <br/>
+            
+            <h2>Assigned Users: </h2>
 
         </div> : <>not loaded yet</>}
         
