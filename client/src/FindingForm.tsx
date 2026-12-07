@@ -3,8 +3,6 @@ import {FindingClient, FindingDto} from "./generated-client.ts";
 import {useAtom} from "jotai";
 import {userAtom} from "./atoms.ts";
 import './App.css'
-/*import {useAtom} from "jotai";
-import {userAtom} from "./atoms.ts";*/
 
 const apiUrl = 'http://localhost:5001';
 
@@ -13,11 +11,6 @@ const findingClient = new FindingClient(apiUrl, {
         return window.fetch(url, {...init});
     }
 });
-/*
-const findingClient = new FindingClient(apiUrl, {
-    fetch: (url, options) =>
-        window.fetch(url, { ...options, credentials: 'include' }),
-})*/
 
 export default function Findingform(){
     

@@ -1,6 +1,7 @@
 ﻿import {useEffect, useState} from "react";
 import type {Finding, UserLink} from "./generated-client.ts";
 import {findingClient} from "./api.ts";
+import {useNavigate} from "react-router-dom";
 
 type SortKey = 'title' | 'details' | 'affectedAsset' | 'severity' | 'status'
 
@@ -9,7 +10,10 @@ export default function FindingTablePage(){
     const [allFindings, setAllFindings] = useState<Finding[]>([])
     const [ascending, setAscending] = useState(true)
     const [loadFailed, setLoadFailed] = useState(false)
-    
+
+    const navigate = useNavigate();
+
+
     useEffect(() => {
         findingClient.getAllFindings().then(result => {
             setAllFindings(result)
@@ -29,14 +33,14 @@ export default function FindingTablePage(){
         }))
         setAscending(!ascending)
     }
-    
+
     function userListToString(users: UserLink[]){
         let finalString = ""
         let count = 0
-        
-        users.map(u => { 
+
+        users.map(u => {
             count++;
-            
+
             if (users.length == count){ //if this is the last one
                 finalString += (u.displayName != null && u.displayName != "" ? u.displayName : u.email) ;
             } else {
@@ -60,6 +64,8 @@ export default function FindingTablePage(){
                         <th key={"severity"} scope="col">Severity <button onClick={() => sort("severity")}>{ascending ? "▲" : "▼"}</button></th>
                         <th key={"status"} scope="col">Status <button onClick={() => sort("status")}>{ascending ? "▲" : "▼"}</button></th>
                         <th key={"assignedUser"} scope="col">Assigned User(s) <button onClick={() => sort("status")}>{ascending ? "▲" : "▼"}</button></th>
+                        <th key={"edit"} scope="col">Edit</th>
+
 
                     </tr>
                 </thead>
@@ -74,6 +80,7 @@ export default function FindingTablePage(){
                                 <td>{f.severity}</td>
                                 <td>{f.status}</td>
                                 <td>{f.users != null && f.users.length > 0 ? userListToString(f.users) : "" }</td>
+                                <td> <button onClick={() => {navigate(`/finding/${f.findingId}`)}}>Edit</button> </td>
                                 
                             </tr>
                         )
