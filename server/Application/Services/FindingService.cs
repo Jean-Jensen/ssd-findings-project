@@ -11,9 +11,9 @@ public class FindingService(
     IAuditLogService audit,
     ICurrentUser currentUser) : IFindingService
 {
-    public async Task<Finding?> GetFindingWithId(Guid id)
+    public async Task<returnFindingDto?> GetFindingWithId(Guid id)
     {
-        return await findRepo.GetFindingWithId(id);
+        return await findRepo.GetFindingWithIdAsDto(id);
     }
 
     public async Task<List<returnFindingDto>> GetAllFindings()

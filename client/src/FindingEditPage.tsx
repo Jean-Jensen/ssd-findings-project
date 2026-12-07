@@ -61,11 +61,11 @@ export default function FindingEditPage(){
     
     return <div>
         {finding != null ? <div>
-            <>{finding!.findingId}</>
+            <p>{finding!.findingId}</p>
             
-            <>test</>
+            <p>test</p>
 
-            <>{finding!.users != null && finding!.users.length > 0 ? userListToString(finding!.users) : "" }</>
+            <p>{finding!.users != null && finding!.users.length > 0 ? userListToString(finding!.users) : "" }</p>
 
         </div> : <>not loaded yet</>}
         

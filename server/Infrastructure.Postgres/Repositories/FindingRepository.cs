@@ -15,6 +15,12 @@ public class FindingRepository(AppDbContext context) : IFindingRepository
         return finding;
     }
     
+    public async Task<returnFindingDto?> GetFindingWithIdAsDto(Guid id)
+    {
+        var finding = await context.Findings.Where(f => f.FindingId == id).Include(f => f.Users).Select(x => returnFindingDto.fromFinding(x)).FirstOrDefaultAsync();
+        return finding;
+    }
+    
     public async Task<List<returnFindingDto>> GetAllFindings()
     {
         //var findings = await context.Findings.Include(f=> f.Users).ToListAsync();

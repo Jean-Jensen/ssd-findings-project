@@ -47,4 +47,23 @@ public class returnFindingDto
         };
     }
     
+    public static Finding toFinding(returnFindingDto finding)
+    {
+        return new Finding()
+        {
+            FindingId = finding.FindingId,
+            CreatorId = finding.CreatorId,
+            ReporterEmail = finding.ReporterEmail,
+            Severity = finding.Severity,
+            DiscoveryDate = finding.DiscoveryDate,
+            CreatedAt = finding.CreatedAt,
+            Title = finding.Title,
+            AffectedAsset = finding.AffectedAsset,
+            Details = finding.Details,
+            Status = finding.Status,
+            DueDate = finding.DueDate ?? DateOnly.FromDateTime(DateTime.Today.AddDays(30)),
+            Users = finding.Users.Count> 0 ? UserLinkDto.toListUser(finding.Users) : new List<UserLink>()
+        };
+    }
+    
 }

@@ -36,4 +36,22 @@ public class UserLinkDto
 
         return result;
     }
+    
+    public static ICollection<UserLink> toListUser(ICollection<UserLinkDto> users)
+    {
+        ICollection<UserLink> result = new List<UserLink>();
+
+        foreach (var user in users)
+        {
+            result.Add(new UserLink()
+            {
+                UserId = user.UserId,
+                Email = user.Email,
+                DisplayName = user.DisplayName ?? ""
+            });
+        }
+
+        return result;
+    }
+    
 }

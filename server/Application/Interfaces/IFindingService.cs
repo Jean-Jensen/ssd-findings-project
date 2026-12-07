@@ -5,7 +5,7 @@ namespace Application.Interfaces;
 
 public interface IFindingService
 {
-    public Task<Finding?> GetFindingWithId(Guid id);
+    public Task<returnFindingDto?> GetFindingWithId(Guid id);
 
     public Task<List<returnFindingDto>> GetAllFindings();
 

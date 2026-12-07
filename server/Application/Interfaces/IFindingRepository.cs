@@ -7,6 +7,8 @@ public interface IFindingRepository
 {
     public Task<Finding?> GetFindingWithId(Guid id);
 
+    public Task<returnFindingDto?> GetFindingWithIdAsDto(Guid id);
+
     public Task<List<returnFindingDto>> GetAllFindings();
 
     public Task<bool> AddFinding(Finding finding);

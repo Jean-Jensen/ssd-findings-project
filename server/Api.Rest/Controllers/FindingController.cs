@@ -16,12 +16,12 @@ public class FindingController(IFindingService service) : ControllerBase
     
     [HttpGet("{id}")]
     [Authorize(Policy = PolicyConstants.CanViewFindings)]
-    public async Task<ActionResult<Finding>> GetFindingWithId([FromRoute] Guid id)
+    public async Task<ActionResult<returnFindingDto>> GetFindingWithId([FromRoute] Guid id)
     {
         var result = await service.GetFindingWithId(id);
         if (result == null)
         {
-            return BadRequest("The finding your looking for doesn't exist");
+            return BadRequest("The finding you're looking for doesn't exist");
         }
         return Ok(result);
     }
