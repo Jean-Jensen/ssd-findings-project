@@ -1,7 +1,8 @@
-﻿import {Finding, UserLink, type UserModel} from "./generated-client.ts";
+﻿import {Finding, UserFindingDto, UserLink, type UserModel} from "./generated-client.ts";
 import {useParams} from "react-router-dom";
 import {useEffect, useState} from "react";
-import {authClient, findingClient} from "./api.ts";
+import './App.css'
+import {authClient, findingClient, userLinkClient,} from "./api.ts";
 export default function FindingEditPage(){
     
     let {id} = useParams();
@@ -9,7 +10,10 @@ export default function FindingEditPage(){
     const [finding, setFinding] = useState<Finding>();
     const [loadFailed, setLoadFailed] = useState<boolean>(false)
     const [, setUser] = useState<UserModel | null>(null)
+    const [selectedUser, setSelectedUser] = useState<string | null>(null)
     const [noAccess, setNoAccess] = useState<boolean>(false)
+    
+    const [allUsers, setAllUsers] = useState<UserLink[] | null>(null)
 
     const [findingDetails, setFindingDetails] = useState(finding?.details);
     const [titleField, setTitleField] = useState(finding?.title);
@@ -49,6 +53,15 @@ export default function FindingEditPage(){
                 console.log(err.message)
                 setLoadFailed(true);
             })
+            
+            userLinkClient.getAllUserLinks().then((result) => {
+                setAllUsers(result)
+                console.log(result)
+            }).catch((err ) => {
+                console.log(err.message)
+                setLoadFailed(true);
+            })
+            
         }
     },[])
 
@@ -97,6 +110,27 @@ export default function FindingEditPage(){
 
     }
     
+    async function assignUser(){
+        
+        if(selectedUser != null && finding != null){
+            console.log(selectedUser)
+
+            var toSend : UserFindingDto = {
+                userId: selectedUser,
+                findingId: finding?.findingId
+            }
+
+
+            findingClient.assignUserToFinding(toSend).then().catch((err ) => {
+                console.log(err.message)
+            })
+        } else {
+            console.log("one or more values are null")
+        }
+        
+        
+    }
+    
 
     if (noAccess) return <p role="alert">You dont have access to this finding.</p>
 
@@ -138,7 +172,47 @@ export default function FindingEditPage(){
             <br/>
             
             <h2>Assigned Users: </h2>
+            {finding!.users != null && finding!.users.length > 0 ? <div className="user-roles-table">
+                <table>
+                    <thead>
+                        <tr>
+                            <th key={"email"} scope="col">Email</th>
+                            <th key={"name"} scope="col">Display Name</th>
+                            <th key={"remove"} scope="col">Remove</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                    {finding!.users.map(u  => {
 
+                        return (
+                            <tr key={u.userId}>
+                                <td>{u.email}</td>
+                                <td>{u.displayName != null && u.displayName != "" ? u.displayName : "- no display name -"}</td>
+                                <td> <button onClick={() => {}}>Remove</button> </td>
+
+                            </tr>
+                        )
+                    })}
+                    </tbody>
+                </table>
+            </div> : <></>}
+
+            <br/>
+
+            {allUsers != null ?
+                <div className={"sideways-div"}>
+                    <form >
+                        <select onChange={event => setSelectedUser(event.target.value)} id={"user-select"} name="user" aria-label={`user-select`} defaultValue={""}>
+                            <option value="" disabled>Select User</option>
+                            {allUsers!.map(u => <option value={u.userId}>{u.displayName}</option>)}
+                        </select>
+                    </form>
+
+                    <button onClick={() => assignUser()}>assign to finding</button>
+                </div>
+                : <></>}
+            
+            
         </div> : <>not loaded yet</>}
         
         

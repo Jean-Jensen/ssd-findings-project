@@ -52,9 +52,17 @@ public class FindingController(IFindingService service) : ControllerBase
     
     [HttpPatch("assign-user")]
     [Authorize(Policy = PolicyConstants.CanUpdateFindings)]
-    public async Task<ActionResult<bool>> AssignUserToFinding([FromQuery] Guid findingId, Guid userId)
+    public async Task<ActionResult<bool>> AssignUserToFinding([FromBody] UserFindingDto dto)
     {
-        var result = await service.AssignUserToFinding(findingId, userId);
+        var result = await service.AssignUserToFinding(dto.FindingId, dto.UserId);
+        return Ok(result);
+    }
+    
+    [HttpPatch("remove-user")]
+    [Authorize(Policy = PolicyConstants.CanUpdateFindings)]
+    public async Task<ActionResult<bool>> RemoveUserFromFinding([FromBody] UserFindingDto dto)
+    {
+        var result = await service.RemoveUserFromFinding(dto.FindingId, dto.UserId);
         return Ok(result);
     }
 }

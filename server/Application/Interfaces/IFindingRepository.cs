@@ -17,4 +17,6 @@ public interface IFindingRepository
     
     public Task<bool> AssignUserToFinding(Guid findingId, Guid userId);
 
+    public Task<bool> RemoveUserFromFinding(Guid findingId, Guid userId);
+
 }

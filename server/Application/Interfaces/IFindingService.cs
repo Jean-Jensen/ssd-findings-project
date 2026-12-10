@@ -14,4 +14,7 @@ public interface IFindingService
     public Task<bool> UpdateFinding(Finding finding);
     
     public Task<bool> AssignUserToFinding(Guid findingId, Guid userId);
+
+    public Task<bool> RemoveUserFromFinding(Guid findingId, Guid userId);
+
 }

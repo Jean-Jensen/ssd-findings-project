@@ -16,6 +16,9 @@ public static class ServicesExtensions
         
         services.AddScoped<IUserRoleService, UserRoleService>();
 
+        services.AddScoped<IUserLinkService, UserLinkService>();
+
+        
         return services;
     }
 }

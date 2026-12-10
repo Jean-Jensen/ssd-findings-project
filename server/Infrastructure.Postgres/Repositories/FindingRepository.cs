@@ -63,4 +63,21 @@ public class FindingRepository(AppDbContext context) : IFindingRepository
         
     }
     
+    public async Task<bool> RemoveUserFromFinding(Guid findingId, Guid userId)
+    {
+        var finding = await GetFindingWithId(findingId);
+        var user = await context.UserLinks.Where(u => u.UserId == userId).FirstOrDefaultAsync();
+        if (finding != null && user != null)
+        {
+            finding.Users.Remove(user);
+            await context.SaveChangesAsync();
+            return true;
+        }
+        else
+        {
+            return false;
+        }
+        
+    }
+    
 }

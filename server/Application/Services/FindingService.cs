@@ -69,6 +69,12 @@ public class FindingService(
         return await findRepo.AssignUserToFinding(findingId, userId);
     }
 
+    public async Task<bool> RemoveUserFromFinding(Guid findingId, Guid userId)
+    {
+        return await RemoveUserFromFinding(findingId, userId);
+    }
+
+
     private void AuditIfChanged(Guid findingId, string field, string? oldValue, string? newValue)
     {
         if (!string.Equals(oldValue, newValue, StringComparison.Ordinal))
