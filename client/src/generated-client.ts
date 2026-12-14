@@ -124,7 +124,7 @@ export class FindingClient {
         return Promise.resolve<boolean>(null as any);
     }
 
-    updateFinding(finding: Finding): Promise<boolean> {
+    updateFinding(finding: UpdateFindingDto): Promise<boolean> {
         let url_ = this.baseUrl + "/api/finding/update";
         url_ = url_.replace(/[?&]$/, "");
 
@@ -682,6 +682,29 @@ export interface FindingDto {
     reporterEmail?: string | undefined;
 }
 
+export interface UpdateFindingDto {
+    findingId?: string;
+    title?: string;
+    details?: string;
+    affectedAsset?: string;
+    severity?: string | undefined;
+    status?: string;
+    dueDate?: Date | undefined;
+}
+
+export interface UserFindingDto {
+    findingId?: string;
+    userId?: string;
+}
+
+export interface UserLink {
+    userId?: string;
+    email?: string;
+    displayName?: string | undefined;
+    findings?: Finding[];
+    findingsNavigation?: Finding[];
+}
+
 export interface Finding {
     findingId?: string;
     title?: string;
@@ -710,19 +733,6 @@ export interface AuditLog {
     oldValue?: string | undefined;
     newValue?: string | undefined;
     finding?: Finding;
-}
-
-export interface UserLink {
-    userId?: string;
-    email?: string;
-    displayName?: string | undefined;
-    findings?: Finding[];
-    findingsNavigation?: Finding[];
-}
-
-export interface UserFindingDto {
-    findingId?: string;
-    userId?: string;
 }
 
 export interface ManagedUsersPageDto {

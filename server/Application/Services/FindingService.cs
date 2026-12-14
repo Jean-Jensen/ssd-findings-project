@@ -35,9 +35,9 @@ public class FindingService(
         return await findRepo.AddFinding(finding);
     }
 
-    public async Task<bool> UpdateFinding(Finding finding)
+    public async Task<bool> UpdateFinding(UpdateFindingDto finding)
     {
-        NormalizeSeverity(finding);
+        NormalizeSeverityDto(finding);
 
         var existing = await findRepo.GetFindingWithId(finding.FindingId)
                        ?? throw new ValidationException("The finding does not exist.");
@@ -59,7 +59,12 @@ public class FindingService(
         existing.AffectedAsset = finding.AffectedAsset;
         existing.Severity = finding.Severity;
         existing.Status = finding.Status;
-        existing.DueDate = finding.DueDate;
+        if (finding.DueDate != null)
+        {
+            existing.DueDate = DateOnly.FromDateTime(finding.DueDate??DateTime.Now); // "DateTime.Now" is just to make the error go away (try removing it to see what i mean)
+        }
+        
+        Console.WriteLine("---------------TEST DUE DATE: " + finding.DueDate);
 
         return await findRepo.UpdateFinding(existing);
     }
@@ -89,6 +94,11 @@ public class FindingService(
     }
 
     private static void NormalizeSeverity(Finding finding)
+    {
+        if (string.IsNullOrWhiteSpace(finding.Severity))
+            finding.Severity = null;
+    }
+    private static void NormalizeSeverityDto(UpdateFindingDto finding)
     {
         if (string.IsNullOrWhiteSpace(finding.Severity))
             finding.Severity = null;

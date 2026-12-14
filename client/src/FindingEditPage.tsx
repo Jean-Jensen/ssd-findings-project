@@ -1,8 +1,13 @@
-﻿import {Finding, UserFindingDto, UserLink, type UserModel} from "./generated-client.ts";
+﻿import {Finding, UpdateFindingDto, UserFindingDto, UserLink, type UserModel} from "./generated-client.ts";
 import {useParams} from "react-router-dom";
 import {useEffect, useState} from "react";
 import './App.css'
 import {authClient, findingClient, userLinkClient,} from "./api.ts";
+import { DateField } from '@mui/x-date-pickers/DateField';
+import {LocalizationProvider} from "@mui/x-date-pickers";
+import { AdapterDayjs } from '@mui/x-date-pickers/AdapterDayjs';
+import dayjs from "dayjs";
+import {Dayjs} from "dayjs";
 export default function FindingEditPage(){
     
     let {id} = useParams();
@@ -22,6 +27,7 @@ export default function FindingEditPage(){
     const severityList = ['Critical', 'High', 'Medium', 'Low'];
     const [statusField, setStatusField] = useState(finding?.status);
     const statusList = ['New', 'Triaged', 'In Progress', 'Remediated', 'Accepted Risk'];
+    const [dueDateField, setDueDateField] = useState<Dayjs | null>(dayjs());
 
 
 
@@ -83,16 +89,22 @@ export default function FindingEditPage(){
 
 
     function createFindingObject(){
+        
+        let duedateAsDate: Date | null = null
+        
+        if(dueDateField != null && dueDateField.isAfter(Date.now())){
+            duedateAsDate = dueDateField.toDate(); //convert date to string and back to date so we only have date and no time
+        }
+        
 
-        let newFinding: Finding = {
+        let newFinding: UpdateFindingDto = {
             findingId: finding!.findingId,
             title: titleField,
             details: findingDetails,
             affectedAsset: assetField,
             severity: severityField,
             status: statusField,
-            creatorId: finding!.creatorId,
-            reporterEmail: finding!.reporterEmail,
+            dueDate: duedateAsDate == null ? undefined : duedateAsDate
         }
 
         return newFinding
@@ -105,6 +117,7 @@ export default function FindingEditPage(){
             && findingDetails != ""){
             console.log("updating finding")
             let finding: Finding = createFindingObject();
+            console.log(finding)
             await findingClient.updateFinding(finding);
         }
 
@@ -165,6 +178,18 @@ export default function FindingEditPage(){
                 </select>
             </form>
 
+            <h3>Due Date (Optional): </h3>
+            
+            <LocalizationProvider dateAdapter={AdapterDayjs}>
+                <DateField
+                    label="DD-MM-YYYY"
+                    value={dueDateField}
+                    onChange={(newValue) => {setDueDateField(newValue)}}
+                    format={"DD-MM-YYYY"}
+                />
+            </LocalizationProvider>
+
+            <br/>
             <br/>
 
             <button onClick={async () => await updateFinding()}>Submit</button>

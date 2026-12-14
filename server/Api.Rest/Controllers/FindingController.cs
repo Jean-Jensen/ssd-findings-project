@@ -58,8 +58,9 @@ public class FindingController(IFindingService service) : ControllerBase
 
     [HttpPatch("update")]
     [Authorize(Policy = PolicyConstants.CanUpdateFindings)]
-    public async Task<ActionResult<bool>> UpdateFinding([FromBody] Finding finding)
+    public async Task<ActionResult<bool>> UpdateFinding([FromBody] UpdateFindingDto finding)
     {
+        Console.WriteLine(finding);
         await service.UpdateFinding(finding);
         return Ok();
     }
