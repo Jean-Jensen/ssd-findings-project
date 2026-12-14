@@ -93,7 +93,7 @@ export default function FindingTablePage(){
                     <select onChange={event => setSelectedUser(event.target.value)} id={"user-select"} name="user" aria-label={`user-select`} defaultValue={""}>
                         <option value="" disabled>Select User</option>
                         <option value="" >All Users</option>
-                        {allUsers!.map(u => <option value={u.userId}>{u.displayName}</option>)}
+                        {allUsers!.map(u => <option value={u.userId}>{u.displayName != null ? u.displayName : u.email}</option>)}
                     </select>
                 </form>
 
