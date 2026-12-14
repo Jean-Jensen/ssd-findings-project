@@ -539,6 +539,14 @@
             "type": "string",
             "format": "date-time"
           },
+          "creator": {
+            "nullable": true,
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/UserLinkDto"
+              }
+            ]
+          },
           "users": {
             "type": "array",
             "items": {

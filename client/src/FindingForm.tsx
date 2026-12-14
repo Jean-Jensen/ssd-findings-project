@@ -20,6 +20,7 @@ export default function Findingform(){
     const [severityField, setSeverityField] = useState("");
     const severityList = ['Critical', 'High', 'Medium', 'Low'];
     const [externalEmail, setExternalEmail] = useState("");
+
     const [user] = useAtom(userAtom)
     
     useEffect(() => {

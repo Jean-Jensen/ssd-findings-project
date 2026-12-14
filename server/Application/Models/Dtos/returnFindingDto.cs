@@ -26,6 +26,8 @@ public class returnFindingDto
 
     public DateTime CreatedAt { get; set; }
     
+    public virtual UserLinkDto? Creator { get; set; }
+    
     public ICollection<UserLinkDto> Users { get; set; } = new List<UserLinkDto>();
     
     public static returnFindingDto fromFinding(Finding finding)
@@ -43,7 +45,8 @@ public class returnFindingDto
             Details = finding.Details,
             Status = finding.Status,
             DueDate = finding.DueDate ?? DateOnly.FromDateTime(DateTime.Today.AddDays(30)),
-            Users = finding.Users.Count> 0 ? UserLinkDto.fromListUserLink(finding.Users) : new List<UserLinkDto>()
+            Creator = finding.Creator != null ? UserLinkDto.fromUserLink(finding!.Creator) : null,
+            Users = finding.Users.Count> 0 ? UserLinkDto.fromListUserLink(finding.Users) : new List<UserLinkDto>(),
         };
     }
     

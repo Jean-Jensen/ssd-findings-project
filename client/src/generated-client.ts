@@ -660,6 +660,7 @@ export interface ReturnFindingDto {
     creatorId?: string | undefined;
     reporterEmail?: string | undefined;
     createdAt?: Date;
+    creator?: UserLinkDto | undefined;
     users?: UserLinkDto[];
 }
 

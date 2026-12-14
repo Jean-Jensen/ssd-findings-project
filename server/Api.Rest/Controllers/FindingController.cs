@@ -1,4 +1,5 @@
-﻿using Application.Interfaces;
+﻿using System.Security.Claims;
+using Application.Interfaces;
 using Application.Models.Constants;
 using Application.Models.Dtos;
 using Core.Domain.Entities;
@@ -38,6 +39,19 @@ public class FindingController(IFindingService service) : ControllerBase
     [AllowAnonymous]
     public async Task<ActionResult<bool>> AddFinding([FromBody] FindingDto finding)
     {
+        var actorId = User.FindFirstValue(ClaimTypes.NameIdentifier);
+        //the person sending this request should not have authority over creatorID
+        //it's something the system should know (if they're logged in. otherwise null since guests need to add findings too) 
+        if (!string.IsNullOrEmpty(actorId))
+        {
+            finding.CreatorId = new Guid(actorId);
+        }
+        else
+        {
+            finding.CreatorId = null;
+        }
+
+        finding.Status = "New"; //should be "New" if we just created it
         await service.AddFinding(FindingDto.ToFinding(finding));
         return Ok();
     }

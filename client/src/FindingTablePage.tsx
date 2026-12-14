@@ -3,13 +3,15 @@ import type {Finding, UserLink} from "./generated-client.ts";
 import {findingClient} from "./api.ts";
 import {useNavigate} from "react-router-dom";
 
-type SortKey = 'title' | 'details' | 'affectedAsset' | 'severity' | 'status'
+type SortKey = 'title' | 'details' | 'affectedAsset' | 'severity' | 'status' | 'users' | 'creator'
 
 export default function FindingTablePage(){
     
     const [allFindings, setAllFindings] = useState<Finding[]>([])
     const [ascending, setAscending] = useState(true)
     const [loadFailed, setLoadFailed] = useState(false)
+    
+    //const [allUsers, setAllUsers] = useState<UserLink[] | null>(null)
 
     const navigate = useNavigate();
 
@@ -20,6 +22,13 @@ export default function FindingTablePage(){
         }).catch(() => {
             setLoadFailed(true)
         })
+
+        /*userLinkClient.getAllUserLinks().then((result) => {
+            setAllUsers(result)
+            console.log(result)
+        }).catch((err ) => {
+            console.log(err.message)
+        })*/
     }, [])
     
     function sort(key: SortKey) {
@@ -63,7 +72,8 @@ export default function FindingTablePage(){
                         <th key={"affectedAsset"} scope="col">Affected Asset <button onClick={() => sort("affectedAsset")}>{ascending ? "▲" : "▼"}</button></th>
                         <th key={"severity"} scope="col">Severity <button onClick={() => sort("severity")}>{ascending ? "▲" : "▼"}</button></th>
                         <th key={"status"} scope="col">Status <button onClick={() => sort("status")}>{ascending ? "▲" : "▼"}</button></th>
-                        <th key={"assignedUser"} scope="col">Assigned User(s) <button onClick={() => sort("status")}>{ascending ? "▲" : "▼"}</button></th>
+                        <th key={"creator"} scope="col">Creator <button onClick={() => sort("creator")}>{ascending ? "▲" : "▼"}</button></th>
+                        <th key={"assignedUser"} scope="col">Assigned User(s) <button onClick={() => sort("users")}>{ascending ? "▲" : "▼"}</button></th>
                         <th key={"edit"} scope="col">Edit</th>
 
 
@@ -79,6 +89,7 @@ export default function FindingTablePage(){
                                 <td>{f.affectedAsset}</td>
                                 <td>{f.severity}</td>
                                 <td>{f.status}</td>
+                                <td>{f.creator?.email != null ? f.creator.email : f.reporterEmail + " (external reporter)"}</td>
                                 <td>{f.users != null && f.users.length > 0 ? userListToString(f.users) : "" }</td>
                                 <td> <button onClick={() => {navigate(`/finding/${f.findingId}`)}}>Edit</button> </td>
                                 
