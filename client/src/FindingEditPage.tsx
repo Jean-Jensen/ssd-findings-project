@@ -134,8 +134,6 @@ export default function FindingEditPage(){
                     || assetField != finding?.affectedAsset || dueDateField != defaultDate){
                     setErrorText("developers are only allowed to change status and details")
                 } else {
-                    
-                    console.log("YOU ARE A DEVELOPER AND YOU PASSED CHECK")
                     let newFinding: Finding = createFindingObject();
                     await findingClient.updateFinding(newFinding);
                 }
@@ -155,7 +153,10 @@ export default function FindingEditPage(){
     }
     
     async function assignUser(){
-        
+        if(isDev){
+            setErrorText("developers can't assign users to a finding")
+            return;
+        }
         if(selectedUser != null && finding != null){
             console.log(selectedUser)
 
