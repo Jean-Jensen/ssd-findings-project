@@ -12,6 +12,30 @@ public class UserLinkRepository(AppDbContext context) : IUserLinkRepository
         var userLinks = await context.UserLinks.ToListAsync();
         return userLinks;
     }
+    
+    public async Task<UserLink> GetUserLink(Guid id)
+    {
+        var userLink = await context.UserLinks.Where(u => u.UserId == id).FirstOrDefaultAsync();
+        if (userLink == null)
+        {
+            throw new Exception("no user with that ID exists");
+        }
+        return userLink;
+    }
+    
+    public async Task<bool> DoesUserExist(Guid id)
+    {
+        var userLink = await context.UserLinks.Where(u => u.UserId == id).FirstOrDefaultAsync();
+        if (userLink == null)
+        {
+            return false;
+        }
+        else
+        {
+            return true;
+        }
+        
+    }
 
     public async Task<bool> AddUserLink(UserLink user)
     {
@@ -19,4 +43,18 @@ public class UserLinkRepository(AppDbContext context) : IUserLinkRepository
         await context.SaveChangesAsync();
         return true;
     }
+    
+    public async Task<bool> AddUserLinkIfDoesntExist(UserLink user)
+    {
+        if (await DoesUserExist(user.UserId))
+        {
+            return true; 
+        }
+        else
+        {
+            return await AddUserLink(user);
+        }
+        
+    }
+    
 }

@@ -14,4 +14,9 @@ public class UserLinkService(IUserLinkRepository repo) : IUserLinkService
     {
         return await repo.AddUserLink(user);
     }
+    
+    public async Task<bool> AddUserLinkIfDoesntExist(UserLink user)
+    {
+        return await repo.AddUserLinkIfDoesntExist(user);
+    }
 }

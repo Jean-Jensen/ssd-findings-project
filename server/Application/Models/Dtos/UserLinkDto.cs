@@ -20,6 +20,16 @@ public class UserLinkDto
         };
     }
     
+    public static UserLink toUserLink(UserLinkDto user)
+    {
+        return new UserLink
+        {
+            UserId = user.UserId,
+            Email = user.Email,
+            DisplayName = user.DisplayName ?? ""
+        };
+    }
+    
     public static ICollection<UserLinkDto> fromListUserLink(ICollection<UserLink> users)
     {
         ICollection<UserLinkDto> result = new List<UserLinkDto>();
