@@ -40,7 +40,7 @@ export default function FindingTablePage(){
     
     
     function sort(key: SortKey) {
-        setAllFindings(findings => [...findings].sort((a, b) => {
+        setFiltered(findings => [...findings].sort((a, b) => {
             const left = a[key] ?? ''
             const right = b[key] ?? ''
             const direction = ascending ? 1 : -1

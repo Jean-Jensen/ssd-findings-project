@@ -1,4 +1,10 @@
-﻿import {Finding, UpdateFindingDto, UserFindingDto, UserLink, type UserModel} from "./generated-client.ts";
+﻿import {
+    Finding,
+    UpdateFindingDto,
+    UserFindingDto,
+    UserLink,
+    type UserModel
+} from "./generated-client.ts";
 import {useParams} from "react-router-dom";
 import {useEffect, useState} from "react";
 import './App.css'
@@ -14,9 +20,11 @@ export default function FindingEditPage(){
     
     const [finding, setFinding] = useState<Finding>();
     const [loadFailed, setLoadFailed] = useState<boolean>(false)
-    const [, setUser] = useState<UserModel | null>(null)
+    const [user, setUser] = useState<UserModel | null>(null)
     const [selectedUser, setSelectedUser] = useState<string | null>(null)
     const [noAccess, setNoAccess] = useState<boolean>(false)
+    const [isDev, setIsDev] = useState<boolean>(false)
+    const [errorText, setErrorText] = useState<string>("")
     
     const [allUsers, setAllUsers] = useState<UserLink[] | null>(null)
 
@@ -28,17 +36,27 @@ export default function FindingEditPage(){
     const [statusField, setStatusField] = useState(finding?.status);
     const statusList = ['New', 'Triaged', 'In Progress', 'Remediated', 'Accepted Risk'];
     const [dueDateField, setDueDateField] = useState<Dayjs | null>(dayjs());
+    const [defaultDate, setDefaultDate] = useState<Dayjs | null>(dayjs());
+    
 
-
+    //const [user, setUser] = useAtom(userAtom)
 
     useEffect(() => {
 
         authClient.getUserInfo()
             .then(result => {
                 setUser(result);
-                if(!result?.isAuthenticated){
+                //if not authenticated or is an auditor
+                if(!result?.isAuthenticated || ['Auditor'].includes(
+                    result.additionalClaims?.app_roles ?? ''
+                )){
                     setNoAccess(true)
                 }
+                
+                if(result.additionalClaims?.app_roles === 'Developer'){
+                    setIsDev(true);
+                }
+                
             })
             .catch(() => {
                 setNoAccess(true)
@@ -54,6 +72,14 @@ export default function FindingEditPage(){
                 setAssetField(result.affectedAsset);
                 setSeverityField(result.severity);
                 setStatusField(result.status);
+                if(result.dueDate != null){
+                    setDueDateField(dayjs(result.dueDate))
+                    setDefaultDate(dayjs(result.dueDate))
+                } else {
+                    var today = dayjs();
+                    setDueDateField(today);
+                    setDefaultDate(today)
+                }
                 
             }).catch((err ) => {
                 console.log(err.message)
@@ -71,29 +97,13 @@ export default function FindingEditPage(){
         }
     },[])
 
-    function userListToString(users: UserLink[]){
-        let finalString = ""
-        let count = 0
-
-        users.map(u => {
-            count++;
-
-            if (users.length == count){ //if this is the last one
-                finalString += (u.displayName != null && u.displayName != "" ? u.displayName : u.email) ;
-            } else {
-                finalString += (u.displayName != null && u.displayName != "" ? u.displayName : u.email) + ", ";
-            }
-        })
-        return finalString
-    }
-
-
     function createFindingObject(){
         
         let duedateAsDate: Date | null = null
         
         if(dueDateField != null && dueDateField.isAfter(Date.now())){
             duedateAsDate = dueDateField.toDate(); //convert date to string and back to date so we only have date and no time
+            duedateAsDate.setDate(duedateAsDate.getDate() + 1); //for some reason it kept saving this field as one day earlier, so im fixing it here
         }
         
 
@@ -115,10 +125,31 @@ export default function FindingEditPage(){
         if(severityField != "" && severityField != "Select Severity"
             && titleField != "" && assetField != ""
             && findingDetails != ""){
-            console.log("updating finding")
-            let finding: Finding = createFindingObject();
-            console.log(finding)
-            await findingClient.updateFinding(finding);
+            console.log("FIELDS NOT EMPTY")
+            
+            if(isDev){
+                console.log("YOU ARE A DEVELOPER")
+                //if any field that dev can't access is not its default value...
+                if(severityField != finding?.severity || titleField != finding?.title
+                    || assetField != finding?.affectedAsset || dueDateField != defaultDate){
+                    setErrorText("developers are only allowed to change status and details")
+                } else {
+                    
+                    console.log("YOU ARE A DEVELOPER AND YOU PASSED CHECK")
+                    let newFinding: Finding = createFindingObject();
+                    await findingClient.updateFinding(newFinding);
+                }
+                
+            } else{
+                console.log("updating finding")
+                let newFinding: Finding = createFindingObject();
+                console.log(newFinding)
+                await findingClient.updateFinding(newFinding);
+            }
+            
+            
+        } else {
+            setErrorText("one or more required fields are empty")
         }
 
     }
@@ -139,13 +170,13 @@ export default function FindingEditPage(){
             })
         } else {
             console.log("one or more values are null")
+            setErrorText("please select a user")
         }
         
         
     }
-    
 
-    if (noAccess) return <p role="alert">You dont have access to this finding.</p>
+    if (noAccess) return <p role="alert">You dont have access to edit this finding.</p>
 
     if (loadFailed) return <p role="alert">Could not load finding.</p>
     
@@ -154,9 +185,7 @@ export default function FindingEditPage(){
             <p>{finding!.findingId}</p>
             
             <p>test</p>
-
-            <p>{finding!.users != null && finding!.users.length > 0 ? userListToString(finding!.users) : "" }</p>
-
+            
             <h3>Title: </h3>
             <input defaultValue={finding.title} aria-label={'Title: '} onChange={event => setTitleField(event.target.value) }></input>
             <h3>Details: </h3>
@@ -195,6 +224,8 @@ export default function FindingEditPage(){
             <button onClick={async () => await updateFinding()}>Submit</button>
             
             <br/>
+            <a className={"error-text"}>{errorText}</a>
+            
             
             <h2>Assigned Users: </h2>
             {finding!.users != null && finding!.users.length > 0 ? <div className="user-roles-table">
