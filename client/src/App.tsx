@@ -1,7 +1,7 @@
 
 import { useEffect, useState } from 'react'
-import { apiUrl, authClient } from './api'
-import type { UserModel } from './generated-client'
+import {apiUrl, authClient, userLinkClient} from './api'
+import type {UserLinkDto, UserModel} from './generated-client'
 import UserRolesPage from './UserRolesPage'
 import AuditLogPage from './AuditLogPage'
 import './App.css'
@@ -32,6 +32,12 @@ function App() {
                 if (active) {
                     setUser(result);
                     setUserA(result);
+                    let request : UserLinkDto = {
+                        displayName: result.additionalClaims!["preferred_username"] != null ? result.additionalClaims!["preferred_username"] : undefined,
+                        email: result.emailAddress,
+                        userId: result.additionalClaims!["http://schemas.xmlsoap.org/ws/2005/05/identity/claims/nameidentifier"],
+                    }
+                    userLinkClient.addIfDoesntExist(request) 
                 }
             })
             .catch(() => {
