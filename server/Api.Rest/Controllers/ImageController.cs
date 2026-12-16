@@ -14,20 +14,21 @@ public class ImageController(IImageService service) : ControllerBase
 {
     public const string ControllerRoute = "api/image/";
     
-    [HttpGet("{id}")]
-    [Authorize(Policy = PolicyConstants.CanViewFindings)]
-    public async Task<IActionResult>  GetAllImages()
-    {
-        var result = await service.GetAllImages();
-        return Ok(result);
-    }
     
     [HttpGet("get-all")]
     [Authorize(Policy = PolicyConstants.CanViewFindings)]
-    public async Task<IActionResult> GetImage(Guid id)
+    public async Task<List<Image>>  GetAllImages()
+    {
+        var result = await service.GetAllImages();
+        return result;
+    }
+    
+    [HttpGet("{id}")]
+    [Authorize(Policy = PolicyConstants.CanViewFindings)]
+    public async Task<Image> GetImage(Guid id)
     {
         var result = await service.GetImage(id);
-        return Ok(result);
+        return result;
     }
     
     [HttpPost("add")]

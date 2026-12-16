@@ -189,31 +189,22 @@
         }
       }
     },
-    "/api/image/{id}": {
+    "/api/image/get-all": {
       "get": {
         "tags": [
           "Image"
         ],
         "operationId": "Image_GetAllImages",
-        "parameters": [
-          {
-            "name": "id",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "type": "string"
-            },
-            "x-position": 1
-          }
-        ],
         "responses": {
           "200": {
             "description": "",
             "content": {
-              "application/octet-stream": {
+              "application/json": {
                 "schema": {
-                  "type": "string",
-                  "format": "binary"
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/Image"
+                  }
                 }
               }
             }
@@ -221,7 +212,7 @@
         }
       }
     },
-    "/api/image/get-all": {
+    "/api/image/{id}": {
       "get": {
         "tags": [
           "Image"
@@ -230,7 +221,8 @@
         "parameters": [
           {
             "name": "id",
-            "in": "query",
+            "in": "path",
+            "required": true,
             "schema": {
               "type": "string",
               "format": "guid"
@@ -242,10 +234,9 @@
           "200": {
             "description": "",
             "content": {
-              "application/octet-stream": {
+              "application/json": {
                 "schema": {
-                  "type": "string",
-                  "format": "binary"
+                  "$ref": "#/components/schemas/Image"
                 }
               }
             }
@@ -786,40 +777,22 @@
           }
         }
       },
-      "ImageTestDto": {
+      "Image": {
         "type": "object",
         "additionalProperties": false,
         "properties": {
+          "imageId": {
+            "type": "string",
+            "format": "guid"
+          },
           "title": {
             "type": "string"
           },
           "image1": {
-            "type": "string"
-          }
-        }
-      },
-      "UserLink": {
-        "type": "object",
-        "additionalProperties": false,
-        "properties": {
-          "userId": {
             "type": "string",
-            "format": "guid"
-          },
-          "email": {
-            "type": "string"
-          },
-          "displayName": {
-            "type": "string",
-            "nullable": true
+            "format": "byte"
           },
           "findings": {
-            "type": "array",
-            "items": {
-              "$ref": "#/components/schemas/Finding"
-            }
-          },
-          "findingsNavigation": {
             "type": "array",
             "items": {
               "$ref": "#/components/schemas/Finding"
@@ -945,26 +918,44 @@
           }
         }
       },
-      "Image": {
+      "UserLink": {
         "type": "object",
         "additionalProperties": false,
         "properties": {
-          "imageId": {
+          "userId": {
             "type": "string",
             "format": "guid"
           },
-          "title": {
+          "email": {
             "type": "string"
           },
-          "image1": {
+          "displayName": {
             "type": "string",
-            "format": "byte"
+            "nullable": true
           },
           "findings": {
             "type": "array",
             "items": {
               "$ref": "#/components/schemas/Finding"
             }
+          },
+          "findingsNavigation": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Finding"
+            }
+          }
+        }
+      },
+      "ImageTestDto": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "title": {
+            "type": "string"
+          },
+          "image1": {
+            "type": "string"
           }
         }
       },

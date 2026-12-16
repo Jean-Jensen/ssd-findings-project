@@ -13,7 +13,13 @@ public class ImageTestDto
     
     public static Image toImage(ImageTestDto dto)
     {
-        byte[] imgBytes = Encoding.Default.GetBytes(dto.Image1);
+        string[] byteValues = dto.Image1.Split(",");
+        byte[] imgBytes = [];
+
+        foreach (var byteVal in byteValues)
+        {
+            imgBytes = [..imgBytes, byte.Parse(byteVal)] ;
+        }
         
         return new Image
         {
