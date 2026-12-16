@@ -4,6 +4,7 @@ import {useAtom} from "jotai";
 import {userAtom} from "./atoms.ts";
 import './App.css'
 import {imageClient} from "./api.ts";
+import {Buffer} from "buffer";
 
 const apiUrl = 'http://localhost:5001';
 
@@ -31,7 +32,7 @@ export default function Findingform(){
         if(user != null ){
             console.log("Found user!")
         } else {
-            console.log("couldnt find user, assuming this is external reporter")
+            console.log("couldn't find user, assuming this is external reporter")
         }
         
     },[])
@@ -40,7 +41,13 @@ export default function Findingform(){
         
         const setBytes = async () => {
             let bytes = await file!.bytes();
-            setFileBytes(btoa(bytes.toString()));
+            console.log("IMG BYTES: " + bytes.toString());
+            //let byteValues = bytes.toString().substring(0, bytes.toString().length).split(",");
+            
+            
+            
+            const encodedString = Buffer.from(bytes).toString('base64');
+            setFileBytes(encodedString);
         }
         
         setBytes();
@@ -87,7 +94,6 @@ export default function Findingform(){
         const { files } = file.target as HTMLInputElement;
         if (files && files.length !== 0) {
             setFile(files[0]);
-            
         }
     }
     

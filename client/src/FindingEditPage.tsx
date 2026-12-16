@@ -346,7 +346,7 @@ export default function FindingEditPage() {
                     {imgs.map(img => {
                       return <div>
                           <img src={"data:image/png;base64," + img.image1}/>
-                          <button onClick={() => {deleteImage(img.imageId)}}>delete image</button>
+                          <button onClick={() => {deleteImage(img!.imageId!)}}>delete image</button>
                       </div> 
                     })}
                 
