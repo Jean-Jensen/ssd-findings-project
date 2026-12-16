@@ -1,12 +1,12 @@
 ﻿import {
-    Finding, Image,
+    Finding, Image, ImageDto,
     UpdateFindingDto,
     UserFindingDto,
     UserLink,
     type UserModel
 } from "./generated-client.ts";
 import {useParams} from "react-router-dom";
-import {useEffect, useState} from "react";
+import {ChangeEvent, useEffect, useState} from "react";
 import './App.css'
 import {authClient, findingClient, imageClient, userLinkClient,} from "./api.ts";
 import {DateField} from '@mui/x-date-pickers/DateField';
@@ -41,32 +41,11 @@ export default function FindingEditPage() {
     const [defaultDate, setDefaultDate] = useState<Dayjs | null>(dayjs());
 
     const [imgs, setImgs] = useState<Image[]>([])
-
-    //because loading everything at once is getting a bit much
-    //const delay = ms => new Promise(res => setTimeout(res, ms)); 
+    const [file, setFile] = useState<File>();
+ 
 
 
     useEffect(() => {
-
-        const load = async () => {
-
-            imageClient.getImagesFromFinding(id!).then((result) => {
-                setImgs(result);
-                console.log(result);
-            }).catch((err) => {
-                console.log(err.message);
-                console.log(err);
-            })
-
-
-            userLinkClient.getAllUserLinks().then((result) => {
-                setAllUsers(result)
-                console.log(result)
-            }).catch((err) => {
-                console.log(err.message)
-                setLoadFailed(true);
-            })
-        }
 
         authClient.getUserInfo()
             .then(result => {
@@ -111,10 +90,24 @@ export default function FindingEditPage() {
                 setLoadFailed(true);
             })
 
-           
+
+            imageClient.getImagesFromFinding(id!).then((result) => {
+                setImgs(result);
+                console.log(result);
+            }).catch((err) => {
+                console.log(err.message);
+                console.log(err);
+            })
+
+
+            userLinkClient.getAllUserLinks().then((result) => {
+                setAllUsers(result)
+                console.log(result)
+            }).catch((err) => {
+                console.log(err.message)
+                setLoadFailed(true);
+            })
             
-            
-            load().then(r => {});
             setLoading(false);
         
         }
@@ -199,6 +192,47 @@ export default function FindingEditPage() {
 
 
     }
+
+    const onChange = (file: ChangeEvent) => {
+        const { files } = file.target as HTMLInputElement;
+        if (files && files.length !== 0) {
+            setFile(files[0]);
+
+        }
+    }
+
+    async function uploadImage(){
+        
+        if(file != null){
+            
+            let fileAsText = await file!.bytes()
+
+            console.log(fileAsText?.toString())
+
+            let img : ImageDto = {
+                title: "test",
+                image1: fileAsText?.toString(),
+                findingId: id!
+            };
+
+            await imageClient.addImage(img).then(result => {
+                console.log(result);
+            }).catch((err ) => {
+                console.log(err.message)
+            })
+
+        }
+        
+    }
+
+    async function deleteImage(id: string){
+
+        imageClient.deleteImage(id).then().catch((err ) => {
+            console.log(err.message)
+        });
+
+    }
+    
     if (loading) return <p role="alert">loading...</p>
     
     if (noAccess) return <p role="alert">You dont have access to edit this finding.</p>
@@ -309,10 +343,20 @@ export default function FindingEditPage() {
 
             {imgs.length > 0 ? <div>
                     <h3>Images Attached: </h3>
-                    <img src={"data:image/png;base64," + imgs[0].image1}/>
+                    {imgs.map(img => {
+                      return <div>
+                          <img src={"data:image/png;base64," + img.image1}/>
+                          <button onClick={() => {deleteImage(img.imageId)}}>delete image</button>
+                      </div> 
+                    })}
+                
                     
                 </div>
                 : <></>}
+
+            <h2>attach new image:</h2>
+            <input type={"file"} onChange={e => {onChange(e)}} />
+            <button onClick={() => uploadImage()}>upload image</button>
 
         </div> : <>not loaded yet</>}
 

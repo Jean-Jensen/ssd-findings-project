@@ -58,4 +58,20 @@ public class ImageRepository(AppDbContext context, IFindingRepository findingRep
         
     }
     
+    public async Task<bool> DeleteImage(Guid imageId)
+    {
+        var img = await context.Images.Where(i => i.ImageId == imageId).Include(i => i.Findings).FirstOrDefaultAsync();
+        if (img != null)
+        {
+            context.Images.Remove(img);
+            await context.SaveChangesAsync();
+            return true;
+        }
+        else
+        {
+            return false;
+        }
+        
+    }
+    
 }

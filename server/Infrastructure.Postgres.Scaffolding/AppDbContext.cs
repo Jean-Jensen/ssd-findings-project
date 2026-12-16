@@ -91,7 +91,6 @@ public partial class AppDbContext : DbContext
                     "ImageFinding",
                     r => r.HasOne<Image>().WithMany()
                         .HasForeignKey("ImageId")
-                        .OnDelete(DeleteBehavior.ClientSetNull)
                         .HasConstraintName("image_findings_image_id_fkey"),
                     l => l.HasOne<Finding>().WithMany()
                         .HasForeignKey("FindingId")

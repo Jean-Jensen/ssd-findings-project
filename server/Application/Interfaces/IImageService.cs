@@ -12,4 +12,7 @@ public interface IImageService
     public Task<Image> GetImage(Guid id);
 
     public Task<bool> AddImage(ImageDto image);
+    
+    public Task<bool> DeleteImage(Guid imageId);
+
 }

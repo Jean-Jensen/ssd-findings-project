@@ -2,6 +2,7 @@
 using Application.Models.Constants;
 using Application.Models.Dtos;
 using Core.Domain.Entities;
+using Microsoft.AspNetCore.Authentication.Cookies;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 
@@ -10,6 +11,7 @@ namespace Api.Rest.Controllers;
 
 [Route(ControllerRoute)]
 [ApiController]
+[Authorize(AuthenticationSchemes = CookieAuthenticationDefaults.AuthenticationScheme)]
 public class ImageController(IImageService service) : ControllerBase
 {
     public const string ControllerRoute = "api/image/";
@@ -33,7 +35,7 @@ public class ImageController(IImageService service) : ControllerBase
     
     [HttpGet("finding/{id}")]
     [Authorize(Policy = PolicyConstants.CanViewFindings)]
-    public async Task<List<ImageReturnDto>> GetImagesFromFinding(Guid id)
+    public async Task<List<ImageReturnDto>> GetImagesFromFinding([FromRoute] Guid id)
     {
         var result = await service.GetAllImagesfromFinding(id);
         return result;
@@ -44,6 +46,14 @@ public class ImageController(IImageService service) : ControllerBase
     public async Task<IActionResult> AddImage(ImageDto image)
     {
         var result = await service.AddImage(image);
+        return Ok(result);
+    }
+    
+    [HttpDelete("delete/{id}")]
+    [Authorize(Policy = PolicyConstants.CanCreateFindings)]
+    public async Task<IActionResult> DeleteImage([FromRoute] Guid id)
+    {
+        var result = await service.DeleteImage(id);
         return Ok(result);
     }
     

@@ -312,6 +312,39 @@
         }
       }
     },
+    "/api/image/delete/{id}": {
+      "delete": {
+        "tags": [
+          "Image"
+        ],
+        "operationId": "Image_DeleteImage",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "guid"
+            },
+            "x-position": 1
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/octet-stream": {
+                "schema": {
+                  "type": "string",
+                  "format": "binary"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/get-all": {
       "get": {
         "tags": [

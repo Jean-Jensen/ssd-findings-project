@@ -33,4 +33,10 @@ public class ImageService(IImageRepository repo) : IImageService
 
         return result;
     }
+
+    public async Task<bool> DeleteImage(Guid imageId)
+    {
+        return await repo.DeleteImage(imageId);
+    }
+
 }

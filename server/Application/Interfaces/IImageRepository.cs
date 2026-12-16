@@ -14,4 +14,7 @@ public interface IImageRepository
     public Task<bool> AddImage(Image image);
 
     public Task<bool> AddImageToFindng(Guid findingId, Guid imageId);
+    
+    public Task<bool> DeleteImage(Guid imageId);
+
 }
