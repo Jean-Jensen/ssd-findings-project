@@ -83,6 +83,23 @@ CREATE TABLE audit_log (
                             CHECK (action <> 'updated' OR field_name IS NOT NULL)
 );
 
+CREATE TABLE image (
+                       image_id uuid NOT NULL,
+                       title text NOT NULL,
+                       image bytea NOT NULL,
+                       CONSTRAINT image_pkey PRIMARY KEY (image_id),
+);
+
+CREATE TABLE image_finding (
+                       image_id uuid NOT NULL,
+                       finding_id uuid NOT NULL,
+                       CONSTRAINT image_pkey PRIMARY KEY (finding_id, image_id),
+                       CONSTRAINT image_findings_finding_id_fkey FOREIGN KEY (finding_id) REFERENCES findings (finding_id),
+                       CONSTRAINT image_findings_image_id_fkey FOREIGN KEY (image_id) REFERENCES image (image_id)
+);
+
+
+
 -- nobody can edit or delete audit rows (inserts still work).
 CREATE FUNCTION audit_log_immutable() RETURNS trigger AS $$
 BEGIN

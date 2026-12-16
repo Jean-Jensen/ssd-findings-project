@@ -28,6 +28,7 @@ public static class InfrastructurePostgresExtensions
         services.AddScoped<IUserLinkRepository, UserLinkRepository>();
 
         services.AddScoped<IFindingRepository, FindingRepository>();
+        services.AddScoped<IImageRepository, ImageRepository>();
         
         services.AddScoped<Seeder>();
 

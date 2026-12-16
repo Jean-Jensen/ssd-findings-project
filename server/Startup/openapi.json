@@ -189,6 +189,103 @@
         }
       }
     },
+    "/api/image/{id}": {
+      "get": {
+        "tags": [
+          "Image"
+        ],
+        "operationId": "Image_GetAllImages",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "x-position": 1
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/octet-stream": {
+                "schema": {
+                  "type": "string",
+                  "format": "binary"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/image/get-all": {
+      "get": {
+        "tags": [
+          "Image"
+        ],
+        "operationId": "Image_GetImage",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "format": "guid"
+            },
+            "x-position": 1
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/octet-stream": {
+                "schema": {
+                  "type": "string",
+                  "format": "binary"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/image/add": {
+      "post": {
+        "tags": [
+          "Image"
+        ],
+        "operationId": "Image_AddImage",
+        "requestBody": {
+          "x-name": "image",
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ImageTestDto"
+              }
+            }
+          },
+          "required": true,
+          "x-position": 1
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/octet-stream": {
+                "schema": {
+                  "type": "string",
+                  "format": "binary"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/get-all": {
       "get": {
         "tags": [
@@ -689,6 +786,18 @@
           }
         }
       },
+      "ImageTestDto": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "title": {
+            "type": "string"
+          },
+          "image1": {
+            "type": "string"
+          }
+        }
+      },
       "UserLink": {
         "type": "object",
         "additionalProperties": false,
@@ -778,6 +887,12 @@
               }
             ]
           },
+          "images": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Image"
+            }
+          },
           "users": {
             "type": "array",
             "items": {
@@ -827,6 +942,29 @@
           },
           "finding": {
             "$ref": "#/components/schemas/Finding"
+          }
+        }
+      },
+      "Image": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "imageId": {
+            "type": "string",
+            "format": "guid"
+          },
+          "title": {
+            "type": "string"
+          },
+          "image1": {
+            "type": "string",
+            "format": "byte"
+          },
+          "findings": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Finding"
+            }
           }
         }
       },

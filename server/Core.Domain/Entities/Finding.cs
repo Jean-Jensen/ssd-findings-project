@@ -31,5 +31,7 @@ public partial class Finding
 
     public virtual UserLink? Creator { get; set; }
 
+    public virtual ICollection<Image> Images { get; set; } = new List<Image>();
+
     public virtual ICollection<UserLink> Users { get; set; } = new List<UserLink>();
 }

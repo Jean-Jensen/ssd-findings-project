@@ -1,4 +1,12 @@
-import {AuthClient, UsersClient, AuditClient, DashboardClient, FindingClient, UserLinkClient} from './generated-client'
+import {
+  AuthClient,
+  UsersClient,
+  AuditClient,
+  DashboardClient,
+  FindingClient,
+  UserLinkClient,
+  ImageClient
+} from './generated-client'
 
 
 export const apiUrl = 'http://localhost:5001'
@@ -14,3 +22,6 @@ export const auditClient = new AuditClient(apiUrl, cookieAuth)
 export const dashboardClient = new DashboardClient(apiUrl, cookieAuth)
 export const findingClient = new FindingClient(apiUrl, cookieAuth)
 export const userLinkClient = new UserLinkClient(apiUrl, cookieAuth)
+export const imageClient = new ImageClient(apiUrl, cookieAuth)
+
+

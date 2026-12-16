@@ -20,7 +20,7 @@ export default function FindingEditPage(){
     
     const [finding, setFinding] = useState<Finding>();
     const [loadFailed, setLoadFailed] = useState<boolean>(false)
-    const [user, setUser] = useState<UserModel | null>(null)
+    const [, setUser] = useState<UserModel | null>(null)
     const [selectedUser, setSelectedUser] = useState<string | null>(null)
     const [noAccess, setNoAccess] = useState<boolean>(false)
     const [isDev, setIsDev] = useState<boolean>(false)
@@ -38,8 +38,6 @@ export default function FindingEditPage(){
     const [dueDateField, setDueDateField] = useState<Dayjs | null>(dayjs());
     const [defaultDate, setDefaultDate] = useState<Dayjs | null>(dayjs());
     
-
-    //const [user, setUser] = useAtom(userAtom)
 
     useEffect(() => {
 

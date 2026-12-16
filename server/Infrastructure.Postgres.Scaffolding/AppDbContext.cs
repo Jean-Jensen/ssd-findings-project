@@ -16,6 +16,8 @@ public partial class AppDbContext : DbContext
 
     public virtual DbSet<Finding> Findings { get; set; }
 
+    public virtual DbSet<Image> Images { get; set; }
+
     public virtual DbSet<UserLink> UserLinks { get; set; }
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
@@ -84,6 +86,25 @@ public partial class AppDbContext : DbContext
                 .HasForeignKey(d => d.CreatorId)
                 .HasConstraintName("findings_creator_id_fkey");
 
+            entity.HasMany(d => d.Images).WithMany(p => p.Findings)
+                .UsingEntity<Dictionary<string, object>>(
+                    "ImageFinding",
+                    r => r.HasOne<Image>().WithMany()
+                        .HasForeignKey("ImageId")
+                        .OnDelete(DeleteBehavior.ClientSetNull)
+                        .HasConstraintName("image_findings_image_id_fkey"),
+                    l => l.HasOne<Finding>().WithMany()
+                        .HasForeignKey("FindingId")
+                        .OnDelete(DeleteBehavior.ClientSetNull)
+                        .HasConstraintName("image_findings_finding_id_fkey"),
+                    j =>
+                    {
+                        j.HasKey("FindingId", "ImageId").HasName("image_finding_pkey");
+                        j.ToTable("image_finding");
+                        j.IndexerProperty<Guid>("FindingId").HasColumnName("finding_id");
+                        j.IndexerProperty<Guid>("ImageId").HasColumnName("image_id");
+                    });
+
             entity.HasMany(d => d.Users).WithMany(p => p.FindingsNavigation)
                 .UsingEntity<Dictionary<string, object>>(
                     "UserFinding",
@@ -103,6 +124,19 @@ public partial class AppDbContext : DbContext
                         j.IndexerProperty<Guid>("FindingId").HasColumnName("finding_id");
                         j.IndexerProperty<Guid>("UserId").HasColumnName("user_id");
                     });
+        });
+
+        modelBuilder.Entity<Image>(entity =>
+        {
+            entity.HasKey(e => e.ImageId).HasName("image_pkey");
+
+            entity.ToTable("image");
+
+            entity.Property(e => e.ImageId)
+                .ValueGeneratedNever()
+                .HasColumnName("image_id");
+            entity.Property(e => e.Image1).HasColumnName("image");
+            entity.Property(e => e.Title).HasColumnName("title");
         });
 
         modelBuilder.Entity<UserLink>(entity =>

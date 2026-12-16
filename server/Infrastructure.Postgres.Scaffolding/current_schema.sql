@@ -1,4 +1,12 @@
 -- This schema is generated based on the current DBContext. Please check the class Seeder to see.
+CREATE TABLE image (
+    image_id uuid NOT NULL,
+    title text NOT NULL,
+    image bytea NOT NULL,
+    CONSTRAINT image_pkey PRIMARY KEY (image_id)
+);
+
+
 CREATE TABLE user_link (
     user_id uuid NOT NULL,
     email text NOT NULL,
@@ -40,6 +48,15 @@ CREATE TABLE audit_log (
 );
 
 
+CREATE TABLE image_finding (
+    finding_id uuid NOT NULL,
+    image_id uuid NOT NULL,
+    CONSTRAINT image_finding_pkey PRIMARY KEY (finding_id, image_id),
+    CONSTRAINT image_findings_finding_id_fkey FOREIGN KEY (finding_id) REFERENCES findings (finding_id),
+    CONSTRAINT image_findings_image_id_fkey FOREIGN KEY (image_id) REFERENCES image (image_id)
+);
+
+
 CREATE TABLE user_findings (
     finding_id uuid NOT NULL,
     user_id uuid NOT NULL,
@@ -65,6 +82,9 @@ CREATE INDEX ix_findings_due_open ON findings (due_date) WHERE (status = ANY (AR
 
 
 CREATE INDEX ix_findings_status_severity ON findings (status, severity);
+
+
+CREATE INDEX "IX_image_finding_image_id" ON image_finding (image_id);
 
 
 CREATE INDEX ix_user_findings_user ON user_findings (user_id);

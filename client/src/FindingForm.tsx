@@ -1,8 +1,9 @@
-﻿import {useEffect, useState} from "react";
-import {FindingClient, FindingDto} from "./generated-client.ts";
+﻿import {ChangeEvent, useEffect, useState} from "react";
+import {FindingClient, FindingDto, ImageTestDto} from "./generated-client.ts";
 import {useAtom} from "jotai";
 import {userAtom} from "./atoms.ts";
 import './App.css'
+import {imageClient} from "./api.ts";
 
 const apiUrl = 'http://localhost:5001';
 
@@ -20,6 +21,8 @@ export default function Findingform(){
     const [severityField, setSeverityField] = useState("");
     const severityList = ['Critical', 'High', 'Medium', 'Low'];
     const [externalEmail, setExternalEmail] = useState("");
+
+    const [file, setFile] = useState<File>();
 
     const [user] = useAtom(userAtom)
     
@@ -60,7 +63,37 @@ export default function Findingform(){
             && findingDetails != ""){
             let finding: FindingDto = createFindingObject();
             await findingClient.addFinding(finding);
+            
+            if(file != null){
+               await uploadImage()
+            }
         }
+        
+    }
+
+    const onChange = (file: ChangeEvent) => {
+        const { files } = file.target as HTMLInputElement;
+        if (files && files.length !== 0) {
+            setFile(files[0]);
+        }
+    }
+    
+    async function uploadImage(){
+        
+        let fileAsText = await file!.bytes()
+        
+        console.log(fileAsText?.toString())
+        
+        let img : ImageTestDto = {
+            title: "test",
+            image1: fileAsText?.toString(),
+        };
+        
+        await imageClient.addImage(img).then(result => {
+            console.log(result);
+        }).catch((err ) => {
+            console.log(err.message)
+        })
         
     }
     
@@ -95,6 +128,10 @@ export default function Findingform(){
         </form>
         
         <button onClick={async () => await createFinding()}>Submit</button>
+        
+        <input type={"file"} onChange={e => {onChange(e)}} />
+        
+        <button onClick={() => {uploadImage()}}>test button</button>
         
     </div>
     
