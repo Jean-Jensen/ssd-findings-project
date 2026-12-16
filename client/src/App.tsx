@@ -1,6 +1,6 @@
 import {useEffect, useState} from 'react'
-import {apiUrl, authClient, imageClient, userLinkClient} from './api'
-import type {Image, UserLinkDto, UserModel} from './generated-client'
+import {apiUrl, authClient, userLinkClient} from './api'
+import type { UserLinkDto, UserModel} from './generated-client'
 import UserRolesPage from './UserRolesPage'
 import AuditLogPage from './AuditLogPage'
 import './App.css'
@@ -21,7 +21,7 @@ function App() {
     const [, setUserA] = useAtom(userAtom)
     const [error, setError] = useState(false)
     const navigate = useNavigate();
-    const [imgs, setImgs] = useState<Image[]>([])
+    
 
 
     useEffect(() => {
@@ -44,13 +44,7 @@ function App() {
                 if (active) setError(true)
             })
 
-        imageClient.getAllImages().then((result) => {
-            setImgs(result);
-            console.log(result);
-        }).catch((err) => {
-            console.log(err.message);
-            console.log(err);
-        })
+        
 
         return () => {
             active = false
@@ -237,7 +231,6 @@ function App() {
 
                     {canViewFindings && <FindingTablePage/>}
 
-                    {imgs.length > 0 ? <img src={"data:image/png;base64," + imgs[2].image1}/> : <></>}
                     
 
 

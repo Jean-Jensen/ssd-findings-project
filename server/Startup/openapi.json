@@ -244,6 +244,41 @@
         }
       }
     },
+    "/api/image/finding/{id}": {
+      "get": {
+        "tags": [
+          "Image"
+        ],
+        "operationId": "Image_GetImagesFromFinding",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "guid"
+            },
+            "x-position": 1
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/ImageReturnDto"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/image/add": {
       "post": {
         "tags": [
@@ -255,7 +290,7 @@
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/ImageTestDto"
+                "$ref": "#/components/schemas/ImageDto"
               }
             }
           },
@@ -947,7 +982,24 @@
           }
         }
       },
-      "ImageTestDto": {
+      "ImageReturnDto": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "imageId": {
+            "type": "string",
+            "format": "guid"
+          },
+          "title": {
+            "type": "string"
+          },
+          "image1": {
+            "type": "string",
+            "format": "byte"
+          }
+        }
+      },
+      "ImageDto": {
         "type": "object",
         "additionalProperties": false,
         "properties": {
@@ -956,6 +1008,10 @@
           },
           "image1": {
             "type": "string"
+          },
+          "findingId": {
+            "type": "string",
+            "format": "guid"
           }
         }
       },

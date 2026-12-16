@@ -3,15 +3,18 @@ using Core.Domain.Entities;
 
 namespace Application.Models.Dtos;
 
-public class ImageTestDto
+public class ImageDto
 {
+    
     public string Title { get; set; } = null!;
 
     public string Image1 { get; set; } = null!; 
     //FOR SOME REASON when you generate the client, it turns any byte[] into a string
     //so I've just decided to make this a string and decode it in the backend
-    
-    public static Image toImage(ImageTestDto dto)
+
+    public Guid FindingId { get; set; }
+
+    public static Image toImage(ImageDto dto)
     {
         string[] byteValues = dto.Image1.Split(",");
         byte[] imgBytes = [];
@@ -26,7 +29,6 @@ public class ImageTestDto
             ImageId = Guid.NewGuid(),
             Title = dto.Title,
             Image1 = imgBytes,
-            Findings = null
         };
     }
 }

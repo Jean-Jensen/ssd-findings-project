@@ -1,4 +1,5 @@
 ﻿using Application.Interfaces;
+using Application.Models.Dtos;
 using Core.Domain.Entities;
 
 namespace Application.Services;
@@ -10,13 +11,26 @@ public class ImageService(IImageRepository repo) : IImageService
         return await repo.GetAllImages();
     }
     
+    public async Task<List<ImageReturnDto>> GetAllImagesfromFinding(Guid findingId)
+    {
+        return await repo.GetAllImagesfromFinding(findingId);
+    }
+    
     public async Task<Image> GetImage(Guid id)
     {
         return await repo.GetImage(id);
     }
     
-    public async Task<bool> AddImage(Image image)
+    public async Task<bool> AddImage(ImageDto image)
     {
-        return await repo.AddImage(image);
+        Image imgObj = ImageDto.toImage(image);
+        var result = await repo.AddImage(imgObj);
+
+        if (image.FindingId != null) 
+        {
+            await repo.AddImageToFindng(image.FindingId, imgObj.ImageId);
+        }
+
+        return result;
     }
 }

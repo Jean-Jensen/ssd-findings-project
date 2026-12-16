@@ -1,5 +1,5 @@
 ﻿import {ChangeEvent, useEffect, useState} from "react";
-import {FindingClient, FindingDto, ImageTestDto} from "./generated-client.ts";
+import {FindingClient, FindingDto, ImageDto} from "./generated-client.ts";
 import {useAtom} from "jotai";
 import {userAtom} from "./atoms.ts";
 import './App.css'
@@ -23,6 +23,7 @@ export default function Findingform(){
     const [externalEmail, setExternalEmail] = useState("");
 
     const [file, setFile] = useState<File>();
+    const [fileBytes, setFileBytes] = useState<string>();
 
     const [user] = useAtom(userAtom)
     
@@ -34,6 +35,17 @@ export default function Findingform(){
         }
         
     },[])
+    
+    useEffect(() => {
+        
+        const setBytes = async () => {
+            let bytes = await file!.bytes();
+            setFileBytes(btoa(bytes.toString()));
+        }
+        
+        setBytes();
+        
+    }, [file])
     
     function createFindingObject(){
         
@@ -65,7 +77,7 @@ export default function Findingform(){
             await findingClient.addFinding(finding);
             
             if(file != null){
-               await uploadImage()
+               await uploadImage(finding)
             }
         }
         
@@ -75,18 +87,20 @@ export default function Findingform(){
         const { files } = file.target as HTMLInputElement;
         if (files && files.length !== 0) {
             setFile(files[0]);
+            
         }
     }
     
-    async function uploadImage(){
+    async function uploadImage(finding : FindingDto){
         
         let fileAsText = await file!.bytes()
         
         console.log(fileAsText?.toString())
         
-        let img : ImageTestDto = {
+        let img : ImageDto = {
             title: "test",
             image1: fileAsText?.toString(),
+            findingId: finding.findingId
         };
         
         await imageClient.addImage(img).then(result => {
@@ -131,7 +145,7 @@ export default function Findingform(){
         
         <input type={"file"} onChange={e => {onChange(e)}} />
         
-        <button onClick={() => {uploadImage()}}>test button</button>
+        {fileBytes != null ? <img src={"data:image/png;base64," + fileBytes}/> : <></>}
         
     </div>
     

@@ -31,11 +31,19 @@ public class ImageController(IImageService service) : ControllerBase
         return result;
     }
     
+    [HttpGet("finding/{id}")]
+    [Authorize(Policy = PolicyConstants.CanViewFindings)]
+    public async Task<List<ImageReturnDto>> GetImagesFromFinding(Guid id)
+    {
+        var result = await service.GetAllImagesfromFinding(id);
+        return result;
+    }
+    
     [HttpPost("add")]
     [Authorize(Policy = PolicyConstants.CanCreateFindings)]
-    public async Task<IActionResult> AddImage(ImageTestDto image)
+    public async Task<IActionResult> AddImage(ImageDto image)
     {
-        var result = await service.AddImage(ImageTestDto.toImage(image));
+        var result = await service.AddImage(image);
         return Ok(result);
     }
     
