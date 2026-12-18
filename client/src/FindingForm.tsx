@@ -1,10 +1,10 @@
-﻿import {useEffect, useState} from "react";
-import {FindingClient, FindingDto} from "./generated-client.ts";
+﻿import {ChangeEvent, useEffect, useState} from "react";
+import {FindingClient, FindingDto, ImageDto} from "./generated-client.ts";
 import {useAtom} from "jotai";
 import {userAtom} from "./atoms.ts";
 import './App.css'
-/*import {useAtom} from "jotai";
-import {userAtom} from "./atoms.ts";*/
+import {imageClient} from "./api.ts";
+import {Buffer} from "buffer";
 
 const apiUrl = 'http://localhost:5001';
 
@@ -13,11 +13,6 @@ const findingClient = new FindingClient(apiUrl, {
         return window.fetch(url, {...init});
     }
 });
-/*
-const findingClient = new FindingClient(apiUrl, {
-    fetch: (url, options) =>
-        window.fetch(url, { ...options, credentials: 'include' }),
-})*/
 
 export default function Findingform(){
     
@@ -27,16 +22,41 @@ export default function Findingform(){
     const [severityField, setSeverityField] = useState("");
     const severityList = ['Critical', 'High', 'Medium', 'Low'];
     const [externalEmail, setExternalEmail] = useState("");
+
+    const [file, setFile] = useState<File>();
+    const [fileBytes, setFileBytes] = useState<string>();
+    
+    const [successText, setSuccessText] = useState<string>("");
+    const [errorText, setErrorText] = useState<string>("");
+
+
     const [user] = useAtom(userAtom)
     
     useEffect(() => {
         if(user != null ){
             console.log("Found user!")
         } else {
-            console.log("couldnt find user, assuming this is external reporter")
+            console.log("couldn't find user, assuming this is external reporter")
         }
         
     },[])
+    
+    useEffect(() => {
+        
+        const setBytes = async () => {
+            let bytes = await file!.bytes();
+            console.log("IMG BYTES: " + bytes.toString());
+            //let byteValues = bytes.toString().substring(0, bytes.toString().length).split(",");
+            
+            
+            
+            const encodedString = Buffer.from(bytes).toString('base64');
+            setFileBytes(encodedString);
+        }
+        
+        setBytes();
+        
+    }, [file])
     
     function createFindingObject(){
         
@@ -65,8 +85,53 @@ export default function Findingform(){
             && titleField != "" && assetField != ""
             && findingDetails != ""){
             let finding: FindingDto = createFindingObject();
-            await findingClient.addFinding(finding);
+            await findingClient.addFinding(finding).then(() => {
+                setSuccessText("Finding \" " + finding.title + " \" successfully added");
+                setErrorText("");
+            }).catch((err) => {
+                setSuccessText("");
+                setErrorText("Error adding finding: " + err.message)
+                console.log(err)
+                return;
+            });
+            
+            if(file != null){
+               await uploadImage(finding)
+            }
+            
+            
+        } else {
+            setSuccessText("");
+            setErrorText("please ensure all fields are filled out");
         }
+        
+    }
+
+    const onChange = (file: ChangeEvent) => {
+        const { files } = file.target as HTMLInputElement;
+        if (files && files.length !== 0) {
+            setFile(files[0]);
+        }
+    }
+    
+    async function uploadImage(finding : FindingDto){
+        
+        let fileAsText = await file!.bytes()
+        
+        console.log(fileAsText?.toString())
+        
+        let img : ImageDto = {
+            title: "test",
+            image1: fileAsText?.toString(),
+            findingId: finding.findingId
+        };
+        
+        await imageClient.addImage(img).then(result => {
+            console.log(result);
+        }).catch((err ) => {
+            console.log(err.message)
+            setErrorText("Error saving image (finding was saved fine). error message: " + err.message);
+        })
         
     }
     
@@ -99,8 +164,20 @@ export default function Findingform(){
                 {severityList.map(sev => <option key={sev}>{sev}</option>)}
             </select>
         </form>
-        
+
+        <br/>
+        <input type={"file"} onChange={e => {onChange(e)}} />
+
+        {fileBytes != null ? <img src={"data:image/png;base64," + fileBytes}/> : <></>}
+
+        <br/>
+
         <button onClick={async () => await createFinding()}>Submit</button>
+        
+        <p className={"success-text"}>{successText}</p>
+        <p className={"error-text"}>{errorText}</p>
+        
+        
         
     </div>
     

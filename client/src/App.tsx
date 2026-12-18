@@ -1,14 +1,13 @@
-
-import { useEffect, useState } from 'react'
-import { apiUrl, authClient } from './api'
-import type { UserModel } from './generated-client'
+import {useEffect, useState} from 'react'
+import {apiUrl, authClient, userLinkClient} from './api'
+import type { UserLinkDto, UserModel} from './generated-client'
 import UserRolesPage from './UserRolesPage'
 import AuditLogPage from './AuditLogPage'
 import './App.css'
 import {useAtom} from "jotai";
 import {userAtom} from "./atoms.ts";
 import Findingform from "./FindingForm.tsx";
-import { useNavigate } from 'react-router-dom';
+import {useNavigate} from 'react-router-dom';
 import FindingTablePage from "./FindingTablePage.tsx";
 import DashboardPage from './DashboardPage'
 
@@ -18,10 +17,11 @@ const dashboardPath = '/dashboard'
 const findingAddPath = '/finding-form'
 
 function App() {
-  const [user, setUser] = useState<UserModel | null>(null)
-  const [, setUserA] = useAtom(userAtom)
-  const [error, setError] = useState(false)
-  const navigate = useNavigate();
+    const [user, setUser] = useState<UserModel | null>(null)
+    const [, setUserA] = useAtom(userAtom)
+    const [error, setError] = useState(false)
+    const navigate = useNavigate();
+    
 
 
     useEffect(() => {
@@ -32,15 +32,25 @@ function App() {
                 if (active) {
                     setUser(result);
                     setUserA(result);
+                    let request: UserLinkDto = {
+                        displayName: result.additionalClaims!["preferred_username"] != null ? result.additionalClaims!["preferred_username"] : undefined,
+                        email: result.emailAddress,
+                        userId: result.additionalClaims!["http://schemas.xmlsoap.org/ws/2005/05/identity/claims/nameidentifier"],
+                    }
+                    userLinkClient.addIfDoesntExist(request)
                 }
             })
             .catch(() => {
                 if (active) setError(true)
             })
 
+        
+
         return () => {
             active = false
         }
+
+
     }, [setUserA])
 
     if (error) {
@@ -67,15 +77,15 @@ function App() {
         )
 
     const canCreateFinding =
-        (user.isAuthenticated && 
-        (['Analyst', 'PM'].includes(
-            user.additionalClaims?.app_roles ?? ''
-        ))) 
+        (user.isAuthenticated &&
+            (['Analyst', 'PM'].includes(
+                user.additionalClaims?.app_roles ?? ''
+            )))
         || !user.isAuthenticated //to allow exteral users
 
     if (window.location.pathname === userRolesPath) {
         return canManageRoles
-            ? <UserRolesPage />
+            ? <UserRolesPage/>
             : (
                 <main>
                     <p>Only project managers can manage user roles.</p>
@@ -86,7 +96,7 @@ function App() {
 
     if (window.location.pathname === auditLogPath) {
         return canViewAuditLog
-            ? <AuditLogPage />
+            ? <AuditLogPage/>
             : (
                 <main>
                     <p>You do not have permission to view the audit log.</p>
@@ -96,7 +106,7 @@ function App() {
     }
     if (window.location.pathname === dashboardPath) {
         return canViewFindings
-            ? <DashboardPage />
+            ? <DashboardPage/>
             : (
                 <main>
                     <p>You do not have permission to view the dashboard.</p>
@@ -106,7 +116,7 @@ function App() {
     }
     if (window.location.pathname === findingAddPath) {
         return canCreateFinding
-            ? <Findingform />
+            ? <Findingform/>
             : (
                 <main>
                     <p>You do not have permission to view the finding form.</p>
@@ -205,8 +215,8 @@ function App() {
                                     <div>
                                         <h3>Submit A Finding</h3>
                                         <p>
-                                            Send a finding to us so we 
-                                            can fix it as soon as possible. 
+                                            Send a finding to us so we
+                                            can fix it as soon as possible.
                                         </p>
                                     </div>
 
@@ -219,7 +229,9 @@ function App() {
                         </nav>
                     </section>
 
-                    {canViewFindings && <FindingTablePage />}
+                    {canViewFindings && <FindingTablePage/>}
+
+                    
 
 
                     <footer className="app-home-footer">
@@ -239,7 +251,10 @@ function App() {
                     </button>
                     <div className={"external-login-div"}>
                         <p>not a member of this organization? submit form here</p>
-                        <button onClick={() => {navigate('/finding-form')}}>To external form</button>
+                        <button onClick={() => {
+                            navigate('/finding-form')
+                        }}>To external form
+                        </button>
                     </div>
 
                 </div>

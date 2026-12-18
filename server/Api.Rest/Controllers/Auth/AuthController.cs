@@ -40,6 +40,13 @@ public class AuthController : ControllerBase
     {
         var user = HttpContext.User;
         
+        /*
+        foreach (var claim in user.Claims)
+        {
+            Console.WriteLine($"{claim.Type}: {claim.Value}");
+        }
+        */
+        
         if (user?.Identity != null && user.Identity.IsAuthenticated)
         {
             return Ok(new UserModel

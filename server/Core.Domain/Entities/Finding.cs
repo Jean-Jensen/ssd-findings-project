@@ -31,5 +31,11 @@ public partial class Finding
 
     public virtual UserLink? Creator { get; set; }
 
+    public virtual ICollection<RelatedFinding> RelatedFindingFinding1s { get; set; } = new List<RelatedFinding>();
+
+    public virtual ICollection<RelatedFinding> RelatedFindingFinding2s { get; set; } = new List<RelatedFinding>();
+
+    public virtual ICollection<Image> Images { get; set; } = new List<Image>();
+
     public virtual ICollection<UserLink> Users { get; set; } = new List<UserLink>();
 }

@@ -25,8 +25,12 @@ public static class InfrastructurePostgresExtensions
         services.AddScoped<IDashboardService, DashboardService>();
         services.AddScoped<IAuditLogReader, AuditLogReader>();
         
-        services.AddScoped<Seeder>();
+        services.AddScoped<IUserLinkRepository, UserLinkRepository>();
+
         services.AddScoped<IFindingRepository, FindingRepository>();
+        services.AddScoped<IImageRepository, ImageRepository>();
+        
+        services.AddScoped<Seeder>();
 
         return services;
     }

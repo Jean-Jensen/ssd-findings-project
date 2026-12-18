@@ -1,6 +1,7 @@
 ﻿using System.ComponentModel.DataAnnotations;
 using Application.Interfaces;
 using Application.Models.Constants;
+using Application.Models.Dtos;
 using Core.Domain.Entities;
 
 namespace Application.Services;
@@ -10,14 +11,35 @@ public class FindingService(
     IAuditLogService audit,
     ICurrentUser currentUser) : IFindingService
 {
-    public async Task<Finding?> GetFindingWithId(Guid id)
+    public async Task<returnFindingDto?> GetFindingWithId(Guid id)
     {
-        return await findRepo.GetFindingWithId(id);
+        return await findRepo.GetFindingWithIdAsDto(id);
     }
 
-    public async Task<List<Finding>> GetAllFindings()
+    public async Task<List<returnFindingDto>> GetAllFindings()
     {
-        return await findRepo.GetAllFindings();
+        var result = await findRepo.GetAllFindings();
+        return result;
+    }
+
+    public async Task<List<SimplifiedFindingDto>> GetAllSimplifiedFindings()
+    {
+        return await findRepo.GetAllSimplifiedFindings();
+    }
+
+    public async Task<List<SimplifiedFindingDto>> GetAllRelatedFindings(Guid findingId)
+    {
+        return await findRepo.GetAllRelatedFindings(findingId);
+    }
+
+    public async Task<bool> AddRelatedFinding(Guid finding1Id, Guid finding2Id, string comment)
+    {
+        return await findRepo.AddRelatedFinding(finding1Id, finding2Id, comment);
+    }
+
+    public async Task<bool> DeleteRelatedFinding(RelatedFinding related)
+    {
+        return await findRepo.DeleteRelatedFinding(related);
     }
 
     public async Task<bool> AddFinding(Finding finding)
@@ -33,9 +55,9 @@ public class FindingService(
         return await findRepo.AddFinding(finding);
     }
 
-    public async Task<bool> UpdateFinding(Finding finding)
+    public async Task<bool> UpdateFinding(UpdateFindingDto finding)
     {
-        NormalizeSeverity(finding);
+        NormalizeSeverityDto(finding);
 
         var existing = await findRepo.GetFindingWithId(finding.FindingId)
                        ?? throw new ValidationException("The finding does not exist.");
@@ -57,10 +79,26 @@ public class FindingService(
         existing.AffectedAsset = finding.AffectedAsset;
         existing.Severity = finding.Severity;
         existing.Status = finding.Status;
-        existing.DueDate = finding.DueDate;
+        if (finding.DueDate != null)
+        {
+            existing.DueDate = DateOnly.FromDateTime(finding.DueDate??DateTime.Now); // "DateTime.Now" is just to make the error go away (try removing it to see what i mean)
+        }
+        
+        Console.WriteLine("---------------TEST DUE DATE: " + finding.DueDate);
 
         return await findRepo.UpdateFinding(existing);
     }
+    
+    public async Task<bool> AssignUserToFinding(Guid findingId, Guid userId)
+    {
+        return await findRepo.AssignUserToFinding(findingId, userId);
+    }
+
+    public async Task<bool> RemoveUserFromFinding(Guid findingId, Guid userId)
+    {
+        return await RemoveUserFromFinding(findingId, userId);
+    }
+
 
     private void AuditIfChanged(Guid findingId, string field, string? oldValue, string? newValue)
     {
@@ -80,4 +118,14 @@ public class FindingService(
         if (string.IsNullOrWhiteSpace(finding.Severity))
             finding.Severity = null;
     }
+    private static void NormalizeSeverityDto(UpdateFindingDto finding)
+    {
+        if (string.IsNullOrWhiteSpace(finding.Severity))
+            finding.Severity = null;
+    }
+
+    
+
+    
+    
 }
