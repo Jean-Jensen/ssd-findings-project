@@ -483,7 +483,10 @@ export default function FindingEditPage() {
                         return (
                             <tr key={f.findingId}>
                                 <td>{f.title}</td>
-                                <td> <button onClick={() => {navigate(`/finding/${f.findingId}`)}}>Edit</button> </td>
+                                <td> <button onClick={() => {
+                                    navigate(`/finding/${f.findingId}`)
+                                    navigate(0) //refreshes page, so will load new finding
+                                }}>Edit</button> </td>
                                 <td>
                                     <button onClick={() => {removeRelatedFinding(f.findingId!)}}>Remove</button>
                                 </td>
