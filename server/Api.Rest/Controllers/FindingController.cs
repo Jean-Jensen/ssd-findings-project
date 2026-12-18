@@ -94,4 +94,26 @@ public class FindingController(IFindingService service, IKeycloakAdminClient key
         var result = await service.RemoveUserFromFinding(dto.FindingId, dto.UserId);
         return Ok(result);
     }
+
+    [HttpGet("get-related/{findingId}")]
+    [Authorize(Policy = PolicyConstants.CanViewFindings)]
+    public async Task<List<SimplifiedFindingDto>> GetAllRelatedFindings([FromRoute] Guid findingId)
+    {
+        return await service.GetAllRelatedFindings(findingId);
+    }
+
+    [HttpPost("add-related")]
+    [Authorize(Policy = PolicyConstants.CanUpdateFindings)]
+    public async Task<bool> AddRelatedFinding([FromBody] AddRelatedFindingDto dto)
+    {
+        return await service.AddRelatedFinding(dto.finding1Id, dto.finding2Id, dto.comment);
+    }
+
+    [HttpDelete("delete-related")]
+    [Authorize(Policy = PolicyConstants.CanUpdateFindings)]
+    public async Task<bool> DeleteRelatedFinding([FromBody] DeleteRelatedFindingDto related)
+    {
+        return await service.DeleteRelatedFinding(DeleteRelatedFindingDto.toRelatedFinding(related));
+    }
+    
 }

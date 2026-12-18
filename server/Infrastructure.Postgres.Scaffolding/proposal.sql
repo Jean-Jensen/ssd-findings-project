@@ -90,12 +90,23 @@ CREATE TABLE image (
                        CONSTRAINT image_pkey PRIMARY KEY (image_id)
 );
 
+-- deleting a finding or image will delete its link on this table
 CREATE TABLE image_finding (
                                image_id uuid NOT NULL,
                                finding_id uuid NOT NULL,
                                CONSTRAINT image_finding_pkey PRIMARY KEY (finding_id, image_id),
-                               CONSTRAINT image_findings_finding_id_fkey FOREIGN KEY (finding_id) REFERENCES findings (finding_id),
+                               CONSTRAINT image_findings_finding_id_fkey FOREIGN KEY (finding_id) REFERENCES findings (finding_id) ON DELETE CASCADE,
                                CONSTRAINT image_findings_image_id_fkey FOREIGN KEY (image_id) REFERENCES image (image_id) ON DELETE CASCADE
+);
+
+-- deleting a finding will delete its link on this table
+CREATE TABLE related_findings (
+                               finding1_id uuid NOT NULL,
+                               finding2_id uuid NOT NULL,
+                               comment text,
+                               CONSTRAINT related_finding_pkey PRIMARY KEY (finding1_id, finding2_id),
+                               CONSTRAINT related_findings1_id_fkey FOREIGN KEY (finding1_id) REFERENCES findings (finding_id) ON DELETE CASCADE,
+                               CONSTRAINT related_findings2_id_fkey FOREIGN KEY (finding2_id) REFERENCES findings (finding_id) ON DELETE CASCADE
 );
 
 

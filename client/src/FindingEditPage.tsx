@@ -1,11 +1,12 @@
 ﻿import {
-    Finding, Image, ImageDto,
+    DeleteRelatedFindingDto,
+    Finding, Image, ImageDto, RelatedFinding, SimplifiedFindingDto,
     UpdateFindingDto,
     UserFindingDto,
     UserLink,
     type UserModel
 } from "./generated-client.ts";
-import {useParams} from "react-router-dom";
+import {useNavigate, useParams} from "react-router-dom";
 import {ChangeEvent, useEffect, useState} from "react";
 import './App.css'
 import {authClient, findingClient, imageClient, userLinkClient,} from "./api.ts";
@@ -20,16 +21,22 @@ export default function FindingEditPage() {
     let {id} = useParams();
 
     const [finding, setFinding] = useState<Finding>();
-    const [loadFailed, setLoadFailed] = useState<boolean>(false)
-    const [loading, setLoading] = useState<boolean>(true)
     const [, setUser] = useState<UserModel | null>(null)
+
+    const navigate = useNavigate();
+    
     const [selectedUser, setSelectedUser] = useState<string | null>(null)
+    const [allUsers, setAllUsers] = useState<UserLink[] | null>(null)
+    const [relatedFindings, setRelatedFindings] = useState<SimplifiedFindingDto[]>([])
+
+    //error fields/booleans
+    const [loading, setLoading] = useState<boolean>(true)
+    const [loadFailed, setLoadFailed] = useState<boolean>(false)
     const [noAccess, setNoAccess] = useState<boolean>(false)
     const [isDev, setIsDev] = useState<boolean>(false)
     const [errorText, setErrorText] = useState<string>("")
 
-    const [allUsers, setAllUsers] = useState<UserLink[] | null>(null)
-
+    //fields
     const [findingDetails, setFindingDetails] = useState(finding?.details);
     const [titleField, setTitleField] = useState(finding?.title);
     const [assetField, setAssetField] = useState(finding?.affectedAsset);
@@ -40,6 +47,7 @@ export default function FindingEditPage() {
     const [dueDateField, setDueDateField] = useState<Dayjs | null>(dayjs());
     const [defaultDate, setDefaultDate] = useState<Dayjs | null>(dayjs());
 
+    //image related fields
     const [imgs, setImgs] = useState<Image[]>([])
     const [file, setFile] = useState<File>();
  
@@ -102,10 +110,18 @@ export default function FindingEditPage() {
 
             userLinkClient.getAllUserLinks().then((result) => {
                 setAllUsers(result)
-                console.log(result)
             }).catch((err) => {
                 console.log(err.message)
                 setLoadFailed(true);
+            })
+            
+            findingClient.getAllRelatedFindings(id!).then((result) => {
+                console.log("related findings");
+                console.log(result)
+                setRelatedFindings(result);
+            }).catch((err) => {
+                console.log(err.message)
+                //setLoadFailed(true);
             })
             
             setLoading(false);
@@ -192,6 +208,50 @@ export default function FindingEditPage() {
 
 
     }
+
+    async function removeUserFromFinding(userToRemove: string ) {
+        if (isDev) {
+            setErrorText("developers can't assign users to a finding")
+            return;
+        }
+        if (userToRemove != null && finding != null) {
+            console.log(userToRemove)
+
+            var toSend: UserFindingDto = {
+                userId: userToRemove,
+                findingId: finding?.findingId
+            }
+
+
+            findingClient.removeUserFromFinding(toSend).then().catch((err) => {
+                console.log(err.message)
+            })
+        } else {
+            console.log("one or more values are null")
+            setErrorText("please select a user")
+        }
+    }
+
+    async function removeRelatedFinding(relatedId: string ) {
+        
+        if (relatedId != null && finding != null) {
+            console.log(relatedId)
+
+            var toSend: DeleteRelatedFindingDto = {
+                finding1Id: relatedId,
+                finding2Id: id!,
+                comment: ""
+            }
+
+            findingClient.deleteRelatedFinding(toSend).then().catch((err) => {
+                console.log(err.message)
+            })
+        } else {
+            console.log("one or more values are null")
+            setErrorText("please select a user")
+        }
+    }
+    
 
     const onChange = (file: ChangeEvent) => {
         const { files } = file.target as HTMLInputElement;
@@ -311,9 +371,7 @@ export default function FindingEditPage() {
                                 <td>{u.email}</td>
                                 <td>{u.displayName != null && u.displayName != "" ? u.displayName : "- no display name -"}</td>
                                 <td>
-                                    <button onClick={() => {
-                                    }}>Remove
-                                    </button>
+                                    <button onClick={async () => {await removeUserFromFinding(u.userId!)}}>Remove</button>
                                 </td>
 
                             </tr>
@@ -358,6 +416,35 @@ export default function FindingEditPage() {
             <input type={"file"} onChange={e => {onChange(e)}} />
             <button onClick={() => uploadImage()}>upload image</button>
 
+            <h2>related findings:</h2>
+            {relatedFindings != null && relatedFindings.length > 0 ? <div className="user-roles-table">
+                <table>
+                    <thead>
+                    <tr>
+                        <th key={"title"} scope="col">Title</th>
+                        <th key={"edit"} scope="col">Edit</th>
+                        <th key={"remove"} scope="col">Remove</th>
+                    </tr>
+                    </thead>
+                    <tbody>
+                    {relatedFindings.map(f => {
+
+                        return (
+                            <tr key={f.findingId}>
+                                <td>{f.title}</td>
+                                <td> <button onClick={() => {navigate(`/finding/${f.findingId}`)}}>Edit</button> </td>
+                                <td>
+                                    <button onClick={() => {removeRelatedFinding(f.findingId!)}}>Remove</button>
+                                </td>
+
+                            </tr>
+                        )
+                    })}
+                    </tbody>
+                </table>
+            </div> : <></>}
+            
+            
         </div> : <>not loaded yet</>}
 
 

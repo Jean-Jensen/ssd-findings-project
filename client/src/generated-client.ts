@@ -234,6 +234,116 @@ export class FindingClient {
         }
         return Promise.resolve<boolean>(null as any);
     }
+
+    getAllRelatedFindings(findingId: string): Promise<SimplifiedFindingDto[]> {
+        let url_ = this.baseUrl + "/api/finding/get-related/{findingId}";
+        if (findingId === undefined || findingId === null)
+            throw new Error("The parameter 'findingId' must be defined.");
+        url_ = url_.replace("{findingId}", encodeURIComponent("" + findingId));
+        url_ = url_.replace(/[?&]$/, "");
+
+        let options_: RequestInit = {
+            method: "GET",
+            headers: {
+                "Accept": "application/json"
+            }
+        };
+
+        return this.http.fetch(url_, options_).then((_response: Response) => {
+            return this.processGetAllRelatedFindings(_response);
+        });
+    }
+
+    protected processGetAllRelatedFindings(response: Response): Promise<SimplifiedFindingDto[]> {
+        const status = response.status;
+        let _headers: any = {}; if (response.headers && response.headers.forEach) { response.headers.forEach((v: any, k: any) => _headers[k] = v); };
+        if (status === 200) {
+            return response.text().then((_responseText) => {
+            let result200: any = null;
+            result200 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver) as SimplifiedFindingDto[];
+            return result200;
+            });
+        } else if (status !== 200 && status !== 204) {
+            return response.text().then((_responseText) => {
+            return throwException("An unexpected server error occurred.", status, _responseText, _headers);
+            });
+        }
+        return Promise.resolve<SimplifiedFindingDto[]>(null as any);
+    }
+
+    addRelatedFinding(dto: AddRelatedFindingDto): Promise<boolean> {
+        let url_ = this.baseUrl + "/api/finding/add-related";
+        url_ = url_.replace(/[?&]$/, "");
+
+        const content_ = JSON.stringify(dto);
+
+        let options_: RequestInit = {
+            body: content_,
+            method: "POST",
+            headers: {
+                "Content-Type": "application/json",
+                "Accept": "application/json"
+            }
+        };
+
+        return this.http.fetch(url_, options_).then((_response: Response) => {
+            return this.processAddRelatedFinding(_response);
+        });
+    }
+
+    protected processAddRelatedFinding(response: Response): Promise<boolean> {
+        const status = response.status;
+        let _headers: any = {}; if (response.headers && response.headers.forEach) { response.headers.forEach((v: any, k: any) => _headers[k] = v); };
+        if (status === 200) {
+            return response.text().then((_responseText) => {
+            let result200: any = null;
+            result200 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver) as boolean;
+            return result200;
+            });
+        } else if (status !== 200 && status !== 204) {
+            return response.text().then((_responseText) => {
+            return throwException("An unexpected server error occurred.", status, _responseText, _headers);
+            });
+        }
+        return Promise.resolve<boolean>(null as any);
+    }
+
+    deleteRelatedFinding(related: DeleteRelatedFindingDto): Promise<boolean> {
+        let url_ = this.baseUrl + "/api/finding/delete-related";
+        url_ = url_.replace(/[?&]$/, "");
+
+        const content_ = JSON.stringify(related);
+
+        let options_: RequestInit = {
+            body: content_,
+            method: "DELETE",
+            headers: {
+                "Content-Type": "application/json",
+                "Accept": "application/json"
+            }
+        };
+
+        return this.http.fetch(url_, options_).then((_response: Response) => {
+            return this.processDeleteRelatedFinding(_response);
+        });
+    }
+
+    protected processDeleteRelatedFinding(response: Response): Promise<boolean> {
+        const status = response.status;
+        let _headers: any = {}; if (response.headers && response.headers.forEach) { response.headers.forEach((v: any, k: any) => _headers[k] = v); };
+        if (status === 200) {
+            return response.text().then((_responseText) => {
+            let result200: any = null;
+            result200 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver) as boolean;
+            return result200;
+            });
+        } else if (status !== 200 && status !== 204) {
+            return response.text().then((_responseText) => {
+            return throwException("An unexpected server error occurred.", status, _responseText, _headers);
+            });
+        }
+        return Promise.resolve<boolean>(null as any);
+    }
 }
 
 export class ImageClient {
@@ -933,6 +1043,23 @@ export interface UserFindingDto {
     userId?: string;
 }
 
+export interface SimplifiedFindingDto {
+    findingId?: string;
+    title?: string;
+}
+
+export interface AddRelatedFindingDto {
+    finding1Id?: string;
+    finding2Id?: string;
+    comment?: string;
+}
+
+export interface DeleteRelatedFindingDto {
+    finding1Id?: string;
+    finding2Id?: string;
+    comment?: string;
+}
+
 export interface Image {
     imageId?: string;
     title?: string;
@@ -954,6 +1081,8 @@ export interface Finding {
     createdAt?: Date;
     auditLogs?: AuditLog[];
     creator?: UserLink | undefined;
+    relatedFindingFinding1s?: RelatedFinding[];
+    relatedFindingFinding2s?: RelatedFinding[];
     images?: Image[];
     users?: UserLink[];
 }
@@ -977,6 +1106,14 @@ export interface UserLink {
     displayName?: string | undefined;
     findings?: Finding[];
     findingsNavigation?: Finding[];
+}
+
+export interface RelatedFinding {
+    finding1Id?: string;
+    finding2Id?: string;
+    comment?: string | undefined;
+    finding1?: Finding;
+    finding2?: Finding;
 }
 
 export interface ImageReturnDto {

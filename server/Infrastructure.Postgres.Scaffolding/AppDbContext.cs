@@ -18,6 +18,8 @@ public partial class AppDbContext : DbContext
 
     public virtual DbSet<Image> Images { get; set; }
 
+    public virtual DbSet<RelatedFinding> RelatedFindings { get; set; }
+
     public virtual DbSet<UserLink> UserLinks { get; set; }
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
@@ -94,7 +96,6 @@ public partial class AppDbContext : DbContext
                         .HasConstraintName("image_findings_image_id_fkey"),
                     l => l.HasOne<Finding>().WithMany()
                         .HasForeignKey("FindingId")
-                        .OnDelete(DeleteBehavior.ClientSetNull)
                         .HasConstraintName("image_findings_finding_id_fkey"),
                     j =>
                     {
@@ -136,6 +137,25 @@ public partial class AppDbContext : DbContext
                 .HasColumnName("image_id");
             entity.Property(e => e.Image1).HasColumnName("image");
             entity.Property(e => e.Title).HasColumnName("title");
+        });
+
+        modelBuilder.Entity<RelatedFinding>(entity =>
+        {
+            entity.HasKey(e => new { e.Finding1Id, e.Finding2Id }).HasName("related_finding_pkey");
+
+            entity.ToTable("related_findings");
+
+            entity.Property(e => e.Finding1Id).HasColumnName("finding1_id");
+            entity.Property(e => e.Finding2Id).HasColumnName("finding2_id");
+            entity.Property(e => e.Comment).HasColumnName("comment");
+
+            entity.HasOne(d => d.Finding1).WithMany(p => p.RelatedFindingFinding1s)
+                .HasForeignKey(d => d.Finding1Id)
+                .HasConstraintName("related_findings1_id_fkey");
+
+            entity.HasOne(d => d.Finding2).WithMany(p => p.RelatedFindingFinding2s)
+                .HasForeignKey(d => d.Finding2Id)
+                .HasConstraintName("related_findings2_id_fkey");
         });
 
         modelBuilder.Entity<UserLink>(entity =>

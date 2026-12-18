@@ -22,6 +22,21 @@ public class FindingService(
         return result;
     }
 
+    public async Task<List<SimplifiedFindingDto>> GetAllRelatedFindings(Guid findingId)
+    {
+        return await findRepo.GetAllRelatedFindings(findingId);
+    }
+
+    public async Task<bool> AddRelatedFinding(Guid finding1Id, Guid finding2Id, string comment)
+    {
+        return await findRepo.AddRelatedFinding(finding1Id, finding2Id, comment);
+    }
+
+    public async Task<bool> DeleteRelatedFinding(RelatedFinding related)
+    {
+        return await findRepo.DeleteRelatedFinding(related);
+    }
+
     public async Task<bool> AddFinding(Finding finding)
     {
         NormalizeSeverity(finding);

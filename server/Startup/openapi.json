@@ -189,6 +189,105 @@
         }
       }
     },
+    "/api/finding/get-related/{findingId}": {
+      "get": {
+        "tags": [
+          "Finding"
+        ],
+        "operationId": "Finding_GetAllRelatedFindings",
+        "parameters": [
+          {
+            "name": "findingId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "guid"
+            },
+            "x-position": 1
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/SimplifiedFindingDto"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/finding/add-related": {
+      "post": {
+        "tags": [
+          "Finding"
+        ],
+        "operationId": "Finding_AddRelatedFinding",
+        "requestBody": {
+          "x-name": "dto",
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AddRelatedFindingDto"
+              }
+            }
+          },
+          "required": true,
+          "x-position": 1
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "boolean"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/finding/delete-related": {
+      "delete": {
+        "tags": [
+          "Finding"
+        ],
+        "operationId": "Finding_DeleteRelatedFinding",
+        "requestBody": {
+          "x-name": "related",
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DeleteRelatedFindingDto"
+              }
+            }
+          },
+          "required": true,
+          "x-position": 1
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "boolean"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/image/get-all": {
       "get": {
         "tags": [
@@ -845,6 +944,53 @@
           }
         }
       },
+      "SimplifiedFindingDto": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "findingId": {
+            "type": "string",
+            "format": "guid"
+          },
+          "title": {
+            "type": "string"
+          }
+        }
+      },
+      "AddRelatedFindingDto": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "finding1Id": {
+            "type": "string",
+            "format": "guid"
+          },
+          "finding2Id": {
+            "type": "string",
+            "format": "guid"
+          },
+          "comment": {
+            "type": "string"
+          }
+        }
+      },
+      "DeleteRelatedFindingDto": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "finding1Id": {
+            "type": "string",
+            "format": "guid"
+          },
+          "finding2Id": {
+            "type": "string",
+            "format": "guid"
+          },
+          "comment": {
+            "type": "string"
+          }
+        }
+      },
       "Image": {
         "type": "object",
         "additionalProperties": false,
@@ -927,6 +1073,18 @@
                 "$ref": "#/components/schemas/UserLink"
               }
             ]
+          },
+          "relatedFindingFinding1s": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/RelatedFinding"
+            }
+          },
+          "relatedFindingFinding2s": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/RelatedFinding"
+            }
           },
           "images": {
             "type": "array",
@@ -1012,6 +1170,30 @@
             "items": {
               "$ref": "#/components/schemas/Finding"
             }
+          }
+        }
+      },
+      "RelatedFinding": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "finding1Id": {
+            "type": "string",
+            "format": "guid"
+          },
+          "finding2Id": {
+            "type": "string",
+            "format": "guid"
+          },
+          "comment": {
+            "type": "string",
+            "nullable": true
+          },
+          "finding1": {
+            "$ref": "#/components/schemas/Finding"
+          },
+          "finding2": {
+            "$ref": "#/components/schemas/Finding"
           }
         }
       },
