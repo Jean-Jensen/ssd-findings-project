@@ -11,7 +11,7 @@ namespace Api.Rest.Controllers;
 
 [Route(ControllerRoute)]
 [ApiController]
-public class FindingController(IFindingService service) : ControllerBase
+public class FindingController(IFindingService service, IKeycloakAdminClient keycloak) : ControllerBase
 {
     public const string ControllerRoute = "api/finding/";
     
@@ -40,20 +40,34 @@ public class FindingController(IFindingService service) : ControllerBase
     public async Task<ActionResult<bool>> AddFinding([FromBody] FindingDto finding)
     {
         var actorId = User.FindFirstValue(ClaimTypes.NameIdentifier);
+        
         //the person sending this request should not have authority over creatorID
         //it's something the system should know (if they're logged in. otherwise null since guests need to add findings too) 
         if (!string.IsNullOrEmpty(actorId))
         {
-            finding.CreatorId = new Guid(actorId);
+            var currentRoles = await keycloak.GetRoleMappingsAsync(actorId);
+            
+            if((await keycloak.GetRoleMappingsAsync(actorId)).Any(role => role.Name == RoleConstants.PM) || (await keycloak.GetRoleMappingsAsync(actorId)).Any(role => role.Name == RoleConstants.Analyst))
+            {
+                finding.CreatorId = new Guid(actorId);
+            }
+            else
+            {
+                //logged in users can only create a finding if they're a PM or Analyst
+                return Forbid();
+            }
+            
+            
         }
         else
         {
+            
             finding.CreatorId = null;
         }
 
         finding.Status = "New"; //should be "New" if we just created it
         await service.AddFinding(FindingDto.ToFinding(finding));
-        return Ok();
+        return Ok(true);
     }
 
     [HttpPatch("update")]

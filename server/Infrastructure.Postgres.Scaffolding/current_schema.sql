@@ -53,7 +53,7 @@ CREATE TABLE image_finding (
     image_id uuid NOT NULL,
     CONSTRAINT image_finding_pkey PRIMARY KEY (finding_id, image_id),
     CONSTRAINT image_findings_finding_id_fkey FOREIGN KEY (finding_id) REFERENCES findings (finding_id),
-    CONSTRAINT image_findings_image_id_fkey FOREIGN KEY (image_id) REFERENCES image (image_id)
+    CONSTRAINT image_findings_image_id_fkey FOREIGN KEY (image_id) REFERENCES image (image_id) ON DELETE CASCADE
 );
 
 
