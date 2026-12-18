@@ -35,6 +35,14 @@ public class FindingController(IFindingService service, IKeycloakAdminClient key
         return Ok(result);
     }
 
+    [HttpGet("get-all-simplified")]
+    [Authorize(Policy = PolicyConstants.CanViewFindings)]
+    public async Task<ActionResult<List<SimplifiedFindingDto>>> GetAllSimplifiedFindings()
+    {
+        var result = await service.GetAllSimplifiedFindings();
+        return Ok(result);
+    }
+
     [HttpPost("add")]
     [AllowAnonymous]
     public async Task<ActionResult<bool>> AddFinding([FromBody] FindingDto finding)

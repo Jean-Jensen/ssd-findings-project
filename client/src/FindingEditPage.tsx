@@ -1,6 +1,7 @@
 ﻿import {
+    AddRelatedFindingDto,
     DeleteRelatedFindingDto,
-    Finding, Image, ImageDto, RelatedFinding, SimplifiedFindingDto,
+    Finding, Image, ImageDto, SimplifiedFindingDto,
     UpdateFindingDto,
     UserFindingDto,
     UserLink,
@@ -28,6 +29,8 @@ export default function FindingEditPage() {
     const [selectedUser, setSelectedUser] = useState<string | null>(null)
     const [allUsers, setAllUsers] = useState<UserLink[] | null>(null)
     const [relatedFindings, setRelatedFindings] = useState<SimplifiedFindingDto[]>([])
+    const [simpFindings, setSimpFindings] = useState<SimplifiedFindingDto[]>([]) //we dont need the whole object, so dont bother fetching all of it
+    const [selectedFinding, setSelectedFinding] = useState<string | null>(null)
 
     //error fields/booleans
     const [loading, setLoading] = useState<boolean>(true)
@@ -119,6 +122,13 @@ export default function FindingEditPage() {
                 console.log("related findings");
                 console.log(result)
                 setRelatedFindings(result);
+            }).catch((err) => {
+                console.log(err.message)
+                //setLoadFailed(true);
+            })
+
+            findingClient.getAllSimplifiedFindings().then((result) => {
+                setSimpFindings(result.filter(sf => sf.findingId != id!));
             }).catch((err) => {
                 console.log(err.message)
                 //setLoadFailed(true);
@@ -248,7 +258,32 @@ export default function FindingEditPage() {
             })
         } else {
             console.log("one or more values are null")
-            setErrorText("please select a user")
+            setErrorText("related finding couldn't be removed, some values are null")
+        }
+    }
+
+    async function addRelatedFinding() {
+
+        if (selectedFinding != null && finding != null) {
+            console.log(selectedFinding)
+            
+            if (relatedFindings.filter(rf => rf.findingId == selectedFinding).length > 0){
+                setErrorText("finding already related to this finding")
+                return;
+            }
+
+            var toSend: AddRelatedFindingDto = {
+                finding1Id: selectedFinding,
+                finding2Id: id!,
+                comment: ""
+            }
+
+            findingClient.addRelatedFinding(toSend).then().catch((err) => {
+                console.log(err.message)
+            })
+        } else {
+            console.log("one or more values are null")
+            setErrorText("related finding couldn't be added, some values are null")
         }
     }
     
@@ -417,6 +452,22 @@ export default function FindingEditPage() {
             <button onClick={() => uploadImage()}>upload image</button>
 
             <h2>related findings:</h2>
+            {simpFindings != null && simpFindings.length > 0 ?
+                <div className={"sideways-div"}>
+                    <form>
+                        <select onChange={event => setSelectedFinding(event.target.value)} id={"find-select"} name="findings"
+                                aria-label={`finding-select`} defaultValue={""}>
+                            <option value="" disabled>Select Finding</option>
+                            {simpFindings!.map(sf => 
+                                <option
+                                value={sf.findingId}>{sf.title}
+                                </option>)}
+                        </select>
+                    </form>
+
+                    <button onClick={() => addRelatedFinding()}>add related finding</button>
+                </div>
+                : <></>}
             {relatedFindings != null && relatedFindings.length > 0 ? <div className="user-roles-table">
                 <table>
                     <thead>

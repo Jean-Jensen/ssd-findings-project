@@ -8,7 +8,8 @@ public interface IFindingService
     public Task<returnFindingDto?> GetFindingWithId(Guid id);
 
     public Task<List<returnFindingDto>> GetAllFindings();
-    
+
+    public Task<List<SimplifiedFindingDto>> GetAllSimplifiedFindings();
     public Task<List<SimplifiedFindingDto>> GetAllRelatedFindings(Guid findingId);
     public Task<bool> AddRelatedFinding(Guid finding1Id, Guid finding2Id, string comment);
     public Task<bool> DeleteRelatedFinding(RelatedFinding related);

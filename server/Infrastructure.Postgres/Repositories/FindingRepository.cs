@@ -23,11 +23,17 @@ public class FindingRepository(AppDbContext context) : IFindingRepository
 
     public async Task<List<returnFindingDto>> GetAllFindings()
     {
-        //var findings = await context.Findings.Include(f=> f.Users).ToListAsync();
         var findings = await context.Findings.Include(f => f.Users).Select(x => returnFindingDto.fromFinding(x))
             .ToListAsync();
-        //var findings = await context.Findings.ToListAsync();
         return findings;
+    }
+    
+    public async Task<List<SimplifiedFindingDto>> GetAllSimplifiedFindings()
+    {
+        var simFinding = await context.Findings
+            .Select(x => SimplifiedFindingDto.fromFinding(x)).ToListAsync();
+
+        return simFinding;
     }
 
     public async Task<List<SimplifiedFindingDto>> GetAllRelatedFindings(Guid findingId)

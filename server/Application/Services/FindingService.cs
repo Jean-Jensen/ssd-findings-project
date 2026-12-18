@@ -22,6 +22,11 @@ public class FindingService(
         return result;
     }
 
+    public async Task<List<SimplifiedFindingDto>> GetAllSimplifiedFindings()
+    {
+        return await findRepo.GetAllSimplifiedFindings();
+    }
+
     public async Task<List<SimplifiedFindingDto>> GetAllRelatedFindings(Guid findingId)
     {
         return await findRepo.GetAllRelatedFindings(findingId);
