@@ -25,6 +25,10 @@ export default function Findingform(){
 
     const [file, setFile] = useState<File>();
     const [fileBytes, setFileBytes] = useState<string>();
+    
+    const [successText, setSuccessText] = useState<string>("");
+    const [errorText, setErrorText] = useState<string>("");
+
 
     const [user] = useAtom(userAtom)
     
@@ -81,11 +85,24 @@ export default function Findingform(){
             && titleField != "" && assetField != ""
             && findingDetails != ""){
             let finding: FindingDto = createFindingObject();
-            await findingClient.addFinding(finding);
+            await findingClient.addFinding(finding).then(() => {
+                setSuccessText("Finding \" " + finding.title + " \" successfully added");
+                setErrorText("");
+            }).catch((err) => {
+                setSuccessText("");
+                setErrorText("Error adding finding: " + err.message)
+                console.log(err)
+                return;
+            });
             
             if(file != null){
                await uploadImage(finding)
             }
+            
+            
+        } else {
+            setSuccessText("");
+            setErrorText("please ensure all fields are filled out");
         }
         
     }
@@ -113,6 +130,7 @@ export default function Findingform(){
             console.log(result);
         }).catch((err ) => {
             console.log(err.message)
+            setErrorText("Error saving image (finding was saved fine). error message: " + err.message);
         })
         
     }
@@ -146,12 +164,20 @@ export default function Findingform(){
                 {severityList.map(sev => <option key={sev}>{sev}</option>)}
             </select>
         </form>
-        
+
+        <br/>
+        <input type={"file"} onChange={e => {onChange(e)}} />
+
+        {fileBytes != null ? <img src={"data:image/png;base64," + fileBytes}/> : <></>}
+
+        <br/>
+
         <button onClick={async () => await createFinding()}>Submit</button>
         
-        <input type={"file"} onChange={e => {onChange(e)}} />
+        <p className={"success-text"}>{successText}</p>
+        <p className={"error-text"}>{errorText}</p>
         
-        {fileBytes != null ? <img src={"data:image/png;base64," + fileBytes}/> : <></>}
+        
         
     </div>
     
