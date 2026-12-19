@@ -30,7 +30,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/Finding"
+                  "$ref": "#/components/schemas/ReturnFindingDto"
                 }
               }
             }
@@ -52,7 +52,30 @@
                 "schema": {
                   "type": "array",
                   "items": {
-                    "$ref": "#/components/schemas/Finding"
+                    "$ref": "#/components/schemas/ReturnFindingDto"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/finding/get-all-simplified": {
+      "get": {
+        "tags": [
+          "Finding"
+        ],
+        "operationId": "Finding_GetAllSimplifiedFindings",
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/SimplifiedFindingDto"
                   }
                 }
               }
@@ -104,7 +127,381 @@
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/Finding"
+                "$ref": "#/components/schemas/UpdateFindingDto"
+              }
+            }
+          },
+          "required": true,
+          "x-position": 1
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "boolean"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/finding/assign-user": {
+      "patch": {
+        "tags": [
+          "Finding"
+        ],
+        "operationId": "Finding_AssignUserToFinding",
+        "requestBody": {
+          "x-name": "dto",
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UserFindingDto"
+              }
+            }
+          },
+          "required": true,
+          "x-position": 1
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "boolean"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/finding/remove-user": {
+      "patch": {
+        "tags": [
+          "Finding"
+        ],
+        "operationId": "Finding_RemoveUserFromFinding",
+        "requestBody": {
+          "x-name": "dto",
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UserFindingDto"
+              }
+            }
+          },
+          "required": true,
+          "x-position": 1
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "boolean"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/finding/get-related/{findingId}": {
+      "get": {
+        "tags": [
+          "Finding"
+        ],
+        "operationId": "Finding_GetAllRelatedFindings",
+        "parameters": [
+          {
+            "name": "findingId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "guid"
+            },
+            "x-position": 1
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/SimplifiedFindingDto"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/finding/add-related": {
+      "post": {
+        "tags": [
+          "Finding"
+        ],
+        "operationId": "Finding_AddRelatedFinding",
+        "requestBody": {
+          "x-name": "dto",
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AddRelatedFindingDto"
+              }
+            }
+          },
+          "required": true,
+          "x-position": 1
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "boolean"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/finding/delete-related": {
+      "delete": {
+        "tags": [
+          "Finding"
+        ],
+        "operationId": "Finding_DeleteRelatedFinding",
+        "requestBody": {
+          "x-name": "related",
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DeleteRelatedFindingDto"
+              }
+            }
+          },
+          "required": true,
+          "x-position": 1
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "boolean"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/image/get-all": {
+      "get": {
+        "tags": [
+          "Image"
+        ],
+        "operationId": "Image_GetAllImages",
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/Image"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/image/{id}": {
+      "get": {
+        "tags": [
+          "Image"
+        ],
+        "operationId": "Image_GetImage",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "guid"
+            },
+            "x-position": 1
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Image"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/image/finding/{id}": {
+      "get": {
+        "tags": [
+          "Image"
+        ],
+        "operationId": "Image_GetImagesFromFinding",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "guid"
+            },
+            "x-position": 1
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/ImageReturnDto"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/image/add": {
+      "post": {
+        "tags": [
+          "Image"
+        ],
+        "operationId": "Image_AddImage",
+        "requestBody": {
+          "x-name": "image",
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ImageDto"
+              }
+            }
+          },
+          "required": true,
+          "x-position": 1
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/octet-stream": {
+                "schema": {
+                  "type": "string",
+                  "format": "binary"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/image/delete/{id}": {
+      "delete": {
+        "tags": [
+          "Image"
+        ],
+        "operationId": "Image_DeleteImage",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "guid"
+            },
+            "x-position": 1
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/octet-stream": {
+                "schema": {
+                  "type": "string",
+                  "format": "binary"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/get-all": {
+      "get": {
+        "tags": [
+          "UserLink"
+        ],
+        "operationId": "UserLink_GetAllUserLinks",
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/UserLink"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/add": {
+      "post": {
+        "tags": [
+          "UserLink"
+        ],
+        "operationId": "UserLink_AddIfDoesntExist",
+        "requestBody": {
+          "x-name": "dto",
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UserLinkDto"
               }
             }
           },
@@ -406,6 +803,240 @@
   },
   "components": {
     "schemas": {
+      "ReturnFindingDto": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "findingId": {
+            "type": "string",
+            "format": "guid"
+          },
+          "title": {
+            "type": "string"
+          },
+          "details": {
+            "type": "string"
+          },
+          "affectedAsset": {
+            "type": "string"
+          },
+          "severity": {
+            "type": "string",
+            "nullable": true
+          },
+          "status": {
+            "type": "string"
+          },
+          "discoveryDate": {
+            "type": "string",
+            "format": "date"
+          },
+          "dueDate": {
+            "type": "string",
+            "format": "date",
+            "nullable": true
+          },
+          "creatorId": {
+            "type": "string",
+            "format": "guid",
+            "nullable": true
+          },
+          "reporterEmail": {
+            "type": "string",
+            "nullable": true
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "creator": {
+            "nullable": true,
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/UserLinkDto"
+              }
+            ]
+          },
+          "users": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/UserLinkDto"
+            }
+          }
+        }
+      },
+      "UserLinkDto": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "userId": {
+            "type": "string",
+            "format": "guid"
+          },
+          "email": {
+            "type": "string"
+          },
+          "displayName": {
+            "type": "string",
+            "nullable": true
+          }
+        }
+      },
+      "SimplifiedFindingDto": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "findingId": {
+            "type": "string",
+            "format": "guid"
+          },
+          "title": {
+            "type": "string"
+          }
+        }
+      },
+      "FindingDto": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "findingId": {
+            "type": "string",
+            "format": "guid"
+          },
+          "title": {
+            "type": "string"
+          },
+          "details": {
+            "type": "string"
+          },
+          "affectedAsset": {
+            "type": "string"
+          },
+          "severity": {
+            "type": "string",
+            "nullable": true
+          },
+          "status": {
+            "type": "string"
+          },
+          "dueDate": {
+            "type": "string",
+            "format": "date",
+            "nullable": true
+          },
+          "creatorId": {
+            "type": "string",
+            "format": "guid",
+            "nullable": true
+          },
+          "reporterEmail": {
+            "type": "string",
+            "nullable": true
+          }
+        }
+      },
+      "UpdateFindingDto": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "findingId": {
+            "type": "string",
+            "format": "guid"
+          },
+          "title": {
+            "type": "string"
+          },
+          "details": {
+            "type": "string"
+          },
+          "affectedAsset": {
+            "type": "string"
+          },
+          "severity": {
+            "type": "string",
+            "nullable": true
+          },
+          "status": {
+            "type": "string"
+          },
+          "dueDate": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true
+          }
+        }
+      },
+      "UserFindingDto": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "findingId": {
+            "type": "string",
+            "format": "guid"
+          },
+          "userId": {
+            "type": "string",
+            "format": "guid"
+          }
+        }
+      },
+      "AddRelatedFindingDto": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "finding1Id": {
+            "type": "string",
+            "format": "guid"
+          },
+          "finding2Id": {
+            "type": "string",
+            "format": "guid"
+          },
+          "comment": {
+            "type": "string"
+          }
+        }
+      },
+      "DeleteRelatedFindingDto": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "finding1Id": {
+            "type": "string",
+            "format": "guid"
+          },
+          "finding2Id": {
+            "type": "string",
+            "format": "guid"
+          },
+          "comment": {
+            "type": "string"
+          }
+        }
+      },
+      "Image": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "imageId": {
+            "type": "string",
+            "format": "guid"
+          },
+          "title": {
+            "type": "string"
+          },
+          "image1": {
+            "type": "string",
+            "format": "byte"
+          },
+          "findings": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Finding"
+            }
+          }
+        }
+      },
       "Finding": {
         "type": "object",
         "additionalProperties": false,
@@ -465,6 +1096,24 @@
                 "$ref": "#/components/schemas/UserLink"
               }
             ]
+          },
+          "relatedFindingFinding1s": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/RelatedFinding"
+            }
+          },
+          "relatedFindingFinding2s": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/RelatedFinding"
+            }
+          },
+          "images": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Image"
+            }
           },
           "users": {
             "type": "array",
@@ -547,43 +1196,60 @@
           }
         }
       },
-      "FindingDto": {
+      "RelatedFinding": {
         "type": "object",
         "additionalProperties": false,
         "properties": {
-          "findingId": {
+          "finding1Id": {
+            "type": "string",
+            "format": "guid"
+          },
+          "finding2Id": {
+            "type": "string",
+            "format": "guid"
+          },
+          "comment": {
+            "type": "string",
+            "nullable": true
+          },
+          "finding1": {
+            "$ref": "#/components/schemas/Finding"
+          },
+          "finding2": {
+            "$ref": "#/components/schemas/Finding"
+          }
+        }
+      },
+      "ImageReturnDto": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "imageId": {
             "type": "string",
             "format": "guid"
           },
           "title": {
             "type": "string"
           },
-          "details": {
+          "image1": {
+            "type": "string",
+            "format": "byte"
+          }
+        }
+      },
+      "ImageDto": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "title": {
             "type": "string"
           },
-          "affectedAsset": {
+          "image1": {
             "type": "string"
           },
-          "severity": {
+          "findingId": {
             "type": "string",
-            "nullable": true
-          },
-          "status": {
-            "type": "string"
-          },
-          "dueDate": {
-            "type": "string",
-            "format": "date",
-            "nullable": true
-          },
-          "creatorId": {
-            "type": "string",
-            "format": "guid",
-            "nullable": true
-          },
-          "reporterEmail": {
-            "type": "string",
-            "nullable": true
+            "format": "guid"
           }
         }
       },
